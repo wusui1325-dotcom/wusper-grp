@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { addLandmark } from "./landmark.js?v=landmark1";
-import { addStreetDetails, blocksDoor } from "./street-details.js?v=aprons1";
+import { addLandmark } from "./landmark.js?v=8d06878";
+import { addStreetDetails, blocksDoor } from "./street-details.js?v=8d06878";
 
 // First original block roads, sidewalks, and street furniture.
 // Routed around the building footprints in js/buildings.js (CLUSTER).
