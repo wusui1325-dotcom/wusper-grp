@@ -28,14 +28,14 @@ function boot() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.setClearColor(0x0b0d10, 1);
+  renderer.toneMappingExposure = 1.28;
+  renderer.setClearColor(0x8fb4d4, 1);
   renderer.domElement.tabIndex = -1;
   stage.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0b0d10, 0.012);
-  scene.background = new THREE.Color(0x0b0d10);
+  scene.fog = new THREE.FogExp2(0x9bb5c8, 0.0045);
+  scene.background = new THREE.Color(0x8fb4d4);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 600);
   const camPos = new THREE.Vector3(0, 4.2, -7.5);
@@ -48,10 +48,10 @@ function boot() {
   const _yAxis = new THREE.Vector3(0, 1, 0);
   const _xAxis = new THREE.Vector3(1, 0, 0);
 
-  const hemi = new THREE.HemisphereLight(0xc9b89a, 0x1a1410, 0.7);
+  const hemi = new THREE.HemisphereLight(0xdce8f2, 0x6a5844, 1.15);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xf0e2c4, 1.35);
-  sun.position.set(-18, 28, 10);
+  const sun = new THREE.DirectionalLight(0xfff1d6, 1.85);
+  sun.position.set(-22, 42, 18);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 2;
@@ -62,6 +62,9 @@ function boot() {
   sun.shadow.camera.bottom = -50;
   sun.shadow.bias = -0.0004;
   scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xb9c8dc, 0.48);
+  fill.position.set(22, 18, -16);
+  scene.add(fill);
 
   const world = makeWorld();
   scene.add(world.group);
@@ -556,9 +559,9 @@ function makeWorld() {
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#1a1612";
+  ctx.fillStyle = "#7a7368";
   ctx.fillRect(0, 0, 512, 512);
-  ctx.strokeStyle = "rgba(201, 165, 106, 0.08)";
+  ctx.strokeStyle = "rgba(201, 165, 106, 0.16)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(256, 0);
@@ -566,7 +569,7 @@ function makeWorld() {
   ctx.moveTo(0, 256);
   ctx.lineTo(512, 256);
   ctx.stroke();
-  ctx.strokeStyle = "rgba(246, 239, 224, 0.04)";
+  ctx.strokeStyle = "rgba(246, 239, 224, 0.08)";
   ctx.lineWidth = 1;
   for (let i = 0; i <= 512; i += 64) {
     ctx.beginPath();
@@ -599,7 +602,7 @@ function makeWorld() {
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(WORLD_LIMIT + 1.2, 0.7, 8, 96),
     new THREE.MeshStandardMaterial({
-      color: 0x2a241b,
+      color: 0x5a5248,
       roughness: 0.85,
       metalness: 0.06,
     })
