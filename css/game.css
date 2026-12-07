@@ -44,8 +44,59 @@
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 2;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 2rem;
+  pointer-events: none;
+}
+
+/* 返回主選單。對齊設定頁返回鍵的金線與字色，加深底讓它在 3D 畫面上仍讀得清楚。
+   只佔右上角，不擋畫面中央的駕駛，也不擋底部觸控鍵。 */
+.game-shell__back {
+  appearance: none;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid rgba(201, 165, 106, 0.45);
+  border-radius: 2px;
+  background: rgba(8, 8, 10, 0.72);
+  box-shadow: 0 1px 10px rgba(12, 9, 6, 0.45);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+}
+
+.game-shell__back:hover,
+.game-shell__back:focus-visible {
+  border-color: rgba(246, 239, 224, 0.85);
+  background: rgba(8, 8, 10, 0.86);
+}
+
+.game-shell__back:active {
+  background: rgba(201, 165, 106, 0.32);
+}
+
+.game-shell__back:focus {
+  outline: none;
+}
+
+.game-shell__back:focus-visible {
+  outline: 2px solid #f6efe0;
+  outline-offset: 4px;
+}
+
+@media (prefers-contrast: more) {
+  .game-shell__back {
+    border-width: 2px;
+    background: rgba(8, 8, 10, 0.92);
+  }
 }
 
 #game-shell-title {
