@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { RETURN, returnContent, auditReturn, solidRuns } from "./return-plan.js?v=cffeb0d";
+import { RETURN, returnContent, auditReturn, solidRuns } from "./return-plan.js?v=8b05f4f";
 
 // Four original halls on the drive home from the east way-beacon.
 // 扇廊 opens south off the east junction. 折棚 opens west onto the east

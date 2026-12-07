@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { returnMouths } from "./return-plan.js?v=cffeb0d";
-import { cargoMouths } from "./cargo-plan.js?v=cffeb0d";
-import { northMouths } from "./north-plan.js?v=cffeb0d";
+import { returnMouths } from "./return-plan.js?v=8b05f4f";
+import { cargoMouths } from "./cargo-plan.js?v=8b05f4f";
+import { northMouths } from "./north-plan.js?v=8b05f4f";
 
 // Paved drive-in approaches for the second-set halls in js/enterable.js.
 // These sit on the first block only. Aprons have no colliders, so driving,

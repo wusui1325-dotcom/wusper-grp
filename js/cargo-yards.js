@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { CARGO, cargoContent, auditCargo, solidRuns } from "./cargo-plan.js?v=cffeb0d";
+import { CARGO, cargoContent, auditCargo, solidRuns } from "./cargo-plan.js?v=8b05f4f";
 
 // Three original halls on the south cargo run.
 // 鼓倉, 鹽庭, and 索廠 open north off the south street. The salt court sits
