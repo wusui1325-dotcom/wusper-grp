@@ -16,6 +16,14 @@
   <link rel="stylesheet" href="css/settings-type.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/game-type.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
   <div id="app">
@@ -36,12 +44,12 @@
         <nav class="menu-shell__nav" aria-label="主選單項目">
           <ul class="menu-shell__list">
             <li>
-              <button type="button" class="menu-item" data-menu-item="new-game" aria-disabled="true">
+              <button type="button" class="menu-item" data-menu-item="new-game" aria-controls="screen-game">
                 <span class="menu-item__label">新遊戲</span>
               </button>
             </li>
             <li>
-              <button type="button" class="menu-item" data-menu-item="settings" aria-disabled="true">
+              <button type="button" class="menu-item" data-menu-item="settings" aria-controls="screen-settings">
                 <span class="menu-item__label">設定</span>
               </button>
             </li>
@@ -54,20 +62,35 @@
         <header class="settings-shell__brand">
           <h1 id="settings-title">設定</h1>
         </header>
-        <nav class="settings-shell__nav" aria-label="設定項目">
-          <ul class="settings-shell__list">
-            <li>
-              <button type="button" class="settings-item" data-settings-item="graphics" aria-disabled="true">
-                <span class="settings-item__label">圖形</span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="settings-item" data-settings-item="audio" aria-disabled="true">
-                <span class="settings-item__label">音訊</span>
-              </button>
-            </li>
-          </ul>
-        </nav>
+        <div class="settings-groups">
+          <section class="settings-group" data-settings-item="graphics" aria-labelledby="settings-graphics-label">
+            <h2 id="settings-graphics-label" class="settings-item__label">圖形</h2>
+            <label class="settings-row">
+              <span class="settings-row__label">全螢幕</span>
+              <span class="settings-switch">
+                <input type="checkbox" data-setting="fullscreen" role="switch" aria-label="全螢幕">
+                <span class="settings-switch__thumb" aria-hidden="true"></span>
+              </span>
+            </label>
+            <div class="settings-row">
+              <label class="settings-row__label" for="setting-quality">畫質</label>
+              <select id="setting-quality" data-setting="quality" aria-label="畫質">
+                <option value="high">高</option>
+                <option value="medium">中</option>
+                <option value="low">低</option>
+              </select>
+            </div>
+          </section>
+          <section class="settings-group" data-settings-item="audio" aria-labelledby="settings-audio-label">
+            <h2 id="settings-audio-label" class="settings-item__label">音訊</h2>
+            <div class="settings-row">
+              <label class="settings-row__label" for="setting-master-volume">主音量</label>
+              <input id="setting-master-volume" type="range" min="0" max="100" step="1" value="80" data-setting="master-volume" aria-valuetext="80">
+              <span class="settings-row__value" data-setting-value="master-volume">80</span>
+            </div>
+          </section>
+        </div>
+        <button type="button" id="settings-back" class="settings-back" aria-controls="screen-menu">返回主選單</button>
       </div>
     </section>
     <section id="screen-game" class="screen" data-screen="game" hidden aria-label="遊戲">
@@ -76,9 +99,12 @@
           <h1 id="game-shell-title">暫名</h1>
         </header>
         <div id="game-stage" class="game-shell__stage"></div>
+        <p class="game-shell__hint">W A S D 駕駛，Esc 返回</p>
       </div>
     </section>
   </div>
   <script src="js/app.js"></script>
+  <script src="js/settings.js"></script>
+  <script type="module" src="js/game.js"></script>
 </body>
 </html>

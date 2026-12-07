@@ -50,3 +50,7 @@
 - `css/game-type.css`：遊戲殼標題字，只作用於 `#game-shell-title`
 
 靜態站根目錄即為此 repo 根目錄，方便掛到 Cloudflare Pages 或 Workers Sites。
+
+## 可用設定與遊戲
+
+主選單可進入「新遊戲」和「設定」。設定的全螢幕、畫質、主音量會即時生效，音量記在本機。新遊戲進入可駕駛場地：已載入 `assets/vehicles/car.glb`，WASD／方向鍵駕駛，Esc 返回主選單。尚未做城市。

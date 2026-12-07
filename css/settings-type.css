@@ -65,3 +65,73 @@
     color: #fff8ea;
   }
 }
+
+#screen-settings .settings-row__label,
+#screen-settings .settings-row__value,
+#screen-settings #setting-quality,
+#screen-settings .settings-back {
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-style: normal;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 0;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#screen-settings .settings-row__label {
+  flex: 1 1 auto;
+  color: #f0e6d4;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 0.35vw + 1rem, 1.2rem);
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+}
+
+#screen-settings .settings-row__value {
+  flex: 0 0 2.25rem;
+  color: #f6efe0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+
+#screen-settings #setting-quality {
+  color: #f6efe0;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+}
+
+#screen-settings .settings-back {
+  color: #f0e6d4;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 0.35vw + 1rem, 1.2rem);
+  letter-spacing: 0.22em;
+  line-height: 1.3;
+}
+
+#screen-settings .settings-back:hover,
+#screen-settings .settings-back:focus-visible {
+  color: #fff8ea;
+}
+
+@media (max-width: 480px) {
+  #screen-settings .settings-row__label,
+  #screen-settings .settings-back {
+    letter-spacing: 0.16em;
+  }
+}
+
+@media (prefers-contrast: more) {
+  #screen-settings .settings-row__label,
+  #screen-settings .settings-row__value,
+  #screen-settings #setting-quality,
+  #screen-settings .settings-back,
+  #screen-settings .settings-back:hover,
+  #screen-settings .settings-back:focus-visible {
+    color: #fff8ea;
+  }
+}

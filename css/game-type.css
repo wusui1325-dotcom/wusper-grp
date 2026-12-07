@@ -30,3 +30,34 @@
     color: #fff8ea;
   }
 }
+
+#screen-game .game-shell__hint,
+#screen-game .game-shell__error {
+  color: #f0e6d4;
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-shadow: 0 1px 8px rgba(12, 9, 6, 0.7);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#screen-game .game-shell__hint {
+  font-size: clamp(0.8rem, 0.2vw + 0.75rem, 0.95rem);
+  opacity: 0.88;
+}
+
+#screen-game .game-shell__error {
+  font-size: 1.05rem;
+  color: #fff8ea;
+}
+
+@media (prefers-contrast: more) {
+  #screen-game .game-shell__hint,
+  #screen-game .game-shell__error {
+    color: #fff8ea;
+    opacity: 1;
+  }
+}

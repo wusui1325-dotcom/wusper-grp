@@ -5,6 +5,10 @@
   position: relative;
   isolation: isolate;
   padding: 0;
+  overflow: hidden;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 #screen-game::before {
@@ -21,6 +25,8 @@
 #screen-game.is-active {
   justify-content: stretch;
   align-items: stretch;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .game-shell {
@@ -30,7 +36,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 100%;
+  min-height: 0;
+  height: 100%;
 }
 
 .game-shell__chrome {
@@ -46,7 +53,36 @@
 }
 
 .game-shell__stage {
+  position: relative;
   flex: 1;
   width: 100%;
-  min-height: 100%;
+  min-height: 0;
+  height: 100%;
+}
+
+#game-stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.game-shell__hint,
+.game-shell__error {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+}
+
+.game-shell__hint {
+  left: 2rem;
+  bottom: 2rem;
+}
+
+.game-shell__error {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
