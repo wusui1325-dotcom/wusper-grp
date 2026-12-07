@@ -132,6 +132,18 @@
   bottom: 2rem;
 }
 
+.game-shell__objective {
+  position: absolute;
+  z-index: 2;
+  top: 5.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: min(28rem, calc(100% - 8rem));
+  text-align: center;
+  pointer-events: none;
+}
+
 .game-shell__error {
   left: 50%;
   top: 50%;

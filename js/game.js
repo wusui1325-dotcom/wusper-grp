@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { addBuildings } from "./buildings.js?v=street1";
-import { addRoads } from "./roads.js?v=street1";
-import { createTraffic } from "./npcs.js?v=street1";
+import { addBuildings } from "./buildings.js?v=1c564d4";
+import { addRoads } from "./roads.js?v=1c564d4";
+import { createTraffic } from "./npcs.js?v=1c564d4";
+import { createObjective } from "./objective.js?v=1c564d4";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;
@@ -70,6 +71,10 @@ function boot() {
   const world = makeWorld();
   scene.add(world.group);
   const colliders = world.colliders;
+  objective = createObjective({
+    scene,
+    getVolume: currentVolume,
+  });
 
   const keys = new Set();
   const car = {
@@ -85,6 +90,7 @@ function boot() {
 
   let audio = null;
   let traffic = null;
+  let objective = null;
   let running = false;
   let raf = 0;
   let failed = false;
@@ -183,6 +189,7 @@ function boot() {
     camera.lookAt(camTarget);
     if (speedEl) speedEl.textContent = "0";
     if (traffic) traffic.reset();
+    if (objective) objective.reset();
   }
 
   function tick() {
@@ -191,6 +198,7 @@ function boot() {
     if (running && car.ready) {
       stepDrive(dt);
       if (traffic) traffic.step(dt, car.root.position);
+      if (objective) objective.step(dt, car.root.position);
       stepCamera(dt);
       if (audio) audio.setRunning(true, car.speed);
       if (speedEl) {
