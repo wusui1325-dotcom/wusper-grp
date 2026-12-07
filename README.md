@@ -34,4 +34,19 @@
 - `css/menu.css`：主選單佈局與掛點，只作用於 `#screen-menu`；選單項文字與字體不在這份裡定
 - `css/menu-type.css`：主選單項文字與字體，只作用於 `#screen-menu` 的 `#menu-title`、`[data-menu-item]`、`.menu-item__label`
 
+## 第 2 週期範圍
+
+主選單、「新遊戲」和「設定」的進出。只做殼與視覺項，不做駕駛、不做城市。
+
+- 遊戲殼與設定頁佈局掛點：`css/game.css`、`css/settings.css`；`#screen-game`、`#screen-settings`；設定先放「圖形／音訊」視覺項
+- 設定頁和遊戲殼標題／選項字：`css/settings-type.css`、`css/game-type.css`；對齊主選單字
+- 進出接線：「新遊戲」進遊戲殼、「設定」進設定頁，Esc 回上一層，交給 claude
+
+骨架補充：
+
+- `css/settings.css`：設定頁佈局與掛點，只作用於 `#screen-settings`；文字與字體不在這份裡定
+- `css/settings-type.css`：設定頁標題與選項字，只作用於 `#settings-title`、`[data-settings-item]`、`.settings-item__label`
+- `css/game.css`：遊戲殼佈局與掛點，只作用於 `#screen-game`；文字與字體不在這份裡定
+- `css/game-type.css`：遊戲殼標題字，只作用於 `#game-shell-title`
+
 靜態站根目錄即為此 repo 根目錄，方便掛到 Cloudflare Pages 或 Workers Sites。

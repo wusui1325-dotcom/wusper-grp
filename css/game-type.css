@@ -1,0 +1,32 @@
+/* 遊戲殼標題字。只作用於 #screen-game 的掛點 #game-shell-title。
+   對齊現有選單字，不做駕駛、不做城市、不改佈局與畫面切換。 */
+
+#screen-game #game-shell-title {
+  margin: 0;
+  color: #f6efe0;
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-weight: 900;
+  font-style: normal;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 0;
+  font-size: clamp(1.15rem, 1.2vw + 0.8rem, 1.55rem);
+  letter-spacing: 0.36em;
+  margin-inline-end: -0.36em;
+  line-height: 1.15;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 480px) {
+  #screen-game #game-shell-title {
+    letter-spacing: 0.26em;
+    margin-inline-end: -0.26em;
+  }
+}
+
+@media (prefers-contrast: more) {
+  #screen-game #game-shell-title {
+    color: #fff8ea;
+  }
+}

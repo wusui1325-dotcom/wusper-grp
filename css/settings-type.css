@@ -1,0 +1,67 @@
+/* 設定頁標題與選項字。只作用於 #screen-settings 的掛點：
+   #settings-title、[data-settings-item]、.settings-item__label。
+   視覺項「圖形／音訊」，不做功能。
+   字體對齊主選單。不改佈局、不改畫面切換。 */
+
+#screen-settings #settings-title,
+#screen-settings [data-settings-item],
+#screen-settings .settings-item__label {
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-style: normal;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 0;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#screen-settings #settings-title {
+  color: #f6efe0;
+  font-weight: 900;
+  font-size: clamp(1.65rem, 2.2vw + 1rem, 2.35rem);
+  letter-spacing: 0.42em;
+  margin-inline-end: -0.42em;
+  line-height: 1.15;
+}
+
+#screen-settings [data-settings-item] {
+  color: #f0e6d4;
+  font-weight: 700;
+}
+
+#screen-settings .settings-item__label {
+  display: block;
+  color: #f0e6d4;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 0.35vw + 1rem, 1.2rem);
+  letter-spacing: 0.22em;
+  margin-inline-end: -0.22em;
+  line-height: 1.3;
+}
+
+#screen-settings [data-settings-item]:hover .settings-item__label,
+#screen-settings [data-settings-item]:focus-visible .settings-item__label {
+  color: #fff8ea;
+}
+
+@media (max-width: 480px) {
+  #screen-settings #settings-title {
+    letter-spacing: 0.32em;
+    margin-inline-end: -0.32em;
+  }
+
+  #screen-settings .settings-item__label {
+    letter-spacing: 0.16em;
+    margin-inline-end: -0.16em;
+  }
+}
+
+@media (prefers-contrast: more) {
+  #screen-settings #settings-title,
+  #screen-settings [data-settings-item],
+  #screen-settings .settings-item__label,
+  #screen-settings [data-settings-item]:hover .settings-item__label,
+  #screen-settings [data-settings-item]:focus-visible .settings-item__label {
+    color: #fff8ea;
+  }
+}
