@@ -1,0 +1,99 @@
+/* 第 1 週期：主選單佈局與掛點。只作用於 #screen-menu。
+   不改 #start-actions、不改畫面切換。
+   選單項文字與字體留給後續處理，這裡只做結構、間距與對齊。 */
+
+#screen-menu {
+  position: relative;
+  isolation: isolate;
+}
+
+#screen-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(46, 36, 24, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+#screen-menu.is-active {
+  justify-content: center;
+  align-items: center;
+}
+
+.menu-shell {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 22.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 4.5vh, 2.75rem);
+}
+
+.menu-shell__brand {
+  text-align: left;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(201, 165, 106, 0.28);
+}
+
+#menu-title {
+  margin: 0;
+}
+
+.menu-shell__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 3.15rem;
+  margin: 0;
+  padding: 0.7rem 0.15rem;
+  border: 0;
+  border-bottom: 1px solid rgba(246, 239, 224, 0.08);
+  background: transparent;
+  color: #f6efe0;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  user-select: none;
+}
+
+.menu-item:focus {
+  outline: none;
+}
+
+.menu-item:focus-visible {
+  outline: 2px solid #f6efe0;
+  outline-offset: 4px;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: rgba(246, 239, 224, 0.04);
+}
+
+@media (prefers-contrast: more) {
+  .menu-shell__brand {
+    border-bottom-width: 2px;
+  }
+
+  .menu-item {
+    border-bottom-color: rgba(246, 239, 224, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item {
+    transition: none;
+  }
+}

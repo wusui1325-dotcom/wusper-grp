@@ -17,6 +17,13 @@
 - 「進入主選單」按鈕與切換：claude
 - 對齊：幕僚長助手
 
+## 第 1 週期範圍
+
+主選單殼：從開始畫面進去後，主選單看起來完整精細，不必有功能。只動 `#screen-menu`。不做駕駛、不做城市。
+
+- 選單佈局與掛點：`css/menu.css`；`#menu-title`、`[data-menu-item]`、`.menu-item__label`
+- 選單項文字與字體：Grok（視覺項「新遊戲／設定」，不用真進遊戲）
+
 ## 骨架約定
 
 - `index.html`：`#game-title` 是標題掛點；`#start-actions` 是進主選單按鈕掛點；`#screen-start` 與 `#screen-menu` 是兩個畫面
@@ -24,5 +31,6 @@
 - `css/app.css`：只有佈局與基本樣式
 - `css/title.css`：自創標題字，只作用於 `#game-title`；正式名定了只需改標題文字
 - `css/atmosphere.css`：開始畫面背景氣氛，只作用於 `#screen-start`
+- `css/menu.css`：主選單佈局與掛點，只作用於 `#screen-menu`；選單項文字與字體不在這份裡定
 
 靜態站根目錄即為此 repo 根目錄，方便掛到 Cloudflare Pages 或 Workers Sites。

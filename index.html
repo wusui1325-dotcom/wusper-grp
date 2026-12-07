@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/atmosphere.css">
   <link rel="stylesheet" href="css/title.css">
+  <link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
   <div id="app">
@@ -22,7 +23,27 @@
         <button type="button" id="enter-menu" class="enter-menu" aria-controls="screen-menu">進入主選單</button>
       </div>
     </section>
-    <section id="screen-menu" class="screen" data-screen="menu" hidden aria-label="主選單"></section>
+    <section id="screen-menu" class="screen" data-screen="menu" hidden aria-label="主選單">
+      <div class="menu-shell">
+        <header class="menu-shell__brand">
+          <h1 id="menu-title">暫名</h1>
+        </header>
+        <nav class="menu-shell__nav" aria-label="主選單項目">
+          <ul class="menu-shell__list">
+            <li>
+              <button type="button" class="menu-item" data-menu-item="new-game" aria-disabled="true">
+                <span class="menu-item__label">新遊戲</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="menu-item" data-menu-item="settings" aria-disabled="true">
+                <span class="menu-item__label">設定</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </section>
   </div>
   <script src="js/app.js"></script>
 </body>
