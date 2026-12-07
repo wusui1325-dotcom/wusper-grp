@@ -11,6 +11,7 @@ const ACCEL = 16;
 const BRAKE = 28;
 const COAST = 4;
 const MAX_STEER = 0.55;
+const HANDBRAKE = 54;
 const CAR_HALF_LENGTH = 2.28;
 const CAR_HALF_WIDTH = 1.08;
 const WORLD_LIMIT = 188;
@@ -41,6 +42,7 @@ function boot() {
   const camTarget = new THREE.Vector3();
   const desiredCam = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
+  let camHeading = 0;
   const _steerQ = new THREE.Quaternion();
   const _spinQ = new THREE.Quaternion();
   const _yAxis = new THREE.Vector3(0, 1, 0);
@@ -162,9 +164,11 @@ function boot() {
     car.spin = 0;
     car.root.position.set(0, 0, 0);
     car.root.rotation.set(0, 0, 0);
-    camPos.set(0, 4.2, -7.5);
+    camHeading = 0;
+    camPos.set(0, 3.4, -8.2);
+    camTarget.set(0, 1.15, 4);
     camera.position.copy(camPos);
-    camera.lookAt(0, 1.1, 0);
+    camera.lookAt(camTarget);
     if (speedEl) speedEl.textContent = "0";
   }
 
@@ -186,9 +190,14 @@ function boot() {
   function stepDrive(dt) {
     const accel = keys.has("throttle") ? 1 : 0;
     const brake = keys.has("brake") ? 1 : 0;
+    const handbrake = keys.has("handbrake") ? 1 : 0;
     const steerInput = (keys.has("left") ? 1 : 0) - (keys.has("right") ? 1 : 0);
 
-    if (accel) {
+    if (handbrake) {
+      const bleed = HANDBRAKE + (Math.abs(steerInput) ? 10 : 0);
+      if (car.speed > 0) car.speed = Math.max(0, car.speed - bleed * dt);
+      else if (car.speed < 0) car.speed = Math.min(0, car.speed + bleed * dt);
+    } else if (accel) {
       car.speed += ACCEL * dt;
     } else if (brake) {
       if (car.speed > 0.3) {
@@ -212,6 +221,9 @@ function boot() {
       const turn = Math.tan(car.steer) * (car.speed / 2.875);
       car.heading += turn * dt;
     }
+    if (handbrake && speedAbs > 1.2 && steerInput) {
+      car.heading += steerInput * (0.95 + speedAbs * 0.08) * dt;
+    }
 
     car.root.rotation.y = car.heading;
     const forwardX = Math.sin(car.heading);
@@ -232,56 +244,66 @@ function boot() {
   function resolveCollisions(forwardX, forwardZ) {
     let x = car.root.position.x;
     let z = car.root.position.z;
-    let hitWall = false;
+    let speed = car.speed;
 
-    for (const box of colliders) {
-      const hit = overlapObbAabb(x, z, car.heading, box);
-      if (!hit) continue;
-      x += hit.nx * hit.depth;
-      z += hit.nz * hit.depth;
-      const into = forwardX * hit.nx + forwardZ * hit.nz;
-      if (into * Math.sign(car.speed || 1) > 0) {
-        hitWall = true;
+    for (let pass = 0; pass < 3; pass += 1) {
+      let moved = false;
+      for (const box of colliders) {
+        const hit = overlapObbAabb(x, z, car.heading, box);
+        if (!hit) continue;
+        x += hit.nx * hit.depth;
+        z += hit.nz * hit.depth;
+        const nDot = forwardX * hit.nx + forwardZ * hit.nz;
+        const vn = speed * nDot;
+        if (vn < 0) {
+          speed -= vn * nDot;
+        }
+        moved = true;
       }
+      if (!moved) break;
     }
 
     const radius = Math.hypot(x, z);
     if (radius > WORLD_LIMIT) {
-      const scale = WORLD_LIMIT / radius;
       const nx = x / radius;
       const nz = z / radius;
-      x *= scale;
-      z *= scale;
-      const into = forwardX * nx + forwardZ * nz;
-      if (into * Math.sign(car.speed || 1) > 0) {
-        hitWall = true;
+      x *= WORLD_LIMIT / radius;
+      z *= WORLD_LIMIT / radius;
+      const nDot = forwardX * nx + forwardZ * nz;
+      const vn = speed * nDot;
+      if (vn > 0) {
+        speed -= vn * nDot;
       }
     }
 
-    if (hitWall) {
-      car.speed *= 0.28;
-    }
+    if (Math.abs(speed) < 0.15) speed = 0;
+    car.speed = speed;
     car.root.position.x = x;
     car.root.position.z = z;
   }
 
   function stepCamera(dt) {
-    const back = 7.4;
-    const height = 3.1;
-    const lead = 3.2;
+    let yaw = car.heading - camHeading;
+    while (yaw > Math.PI) yaw -= Math.PI * 2;
+    while (yaw < -Math.PI) yaw += Math.PI * 2;
+    camHeading += yaw * (1 - Math.exp(-dt * 2.7));
+
+    const speedAbs = Math.abs(car.speed);
+    const back = 8.2;
+    const height = 3.4;
+    const lead = 3.6 + Math.min(speedAbs, 20) * 0.06;
     desiredCam.set(
-      car.root.position.x - Math.sin(car.heading) * back,
+      car.root.position.x - Math.sin(camHeading) * back,
       car.root.position.y + height,
-      car.root.position.z - Math.cos(car.heading) * back
+      car.root.position.z - Math.cos(camHeading) * back
     );
-    const ease = 1 - Math.exp(-dt * 4.2);
-    camPos.lerp(desiredCam, ease);
+    camPos.lerp(desiredCam, 1 - Math.exp(-dt * 3.1));
     lookAt.set(
-      car.root.position.x + Math.sin(car.heading) * lead,
-      car.root.position.y + 1.05,
-      car.root.position.z + Math.cos(car.heading) * lead
+      car.root.position.x + Math.sin(camHeading) * lead,
+      car.root.position.y + 1.15,
+      car.root.position.z + Math.cos(camHeading) * lead
     );
-    camTarget.lerp(lookAt, ease);
+    camTarget.lerp(lookAt, 1 - Math.exp(-dt * 6.2));
     camera.position.copy(camPos);
     camera.lookAt(camTarget);
   }
@@ -353,6 +375,7 @@ function boot() {
     else if (code === "KeyS" || code === "ArrowDown") action = "brake";
     else if (code === "KeyA" || code === "ArrowLeft") action = "left";
     else if (code === "KeyD" || code === "ArrowRight") action = "right";
+    else if (code === "Space" || code === "ShiftLeft" || code === "ShiftRight") action = "handbrake";
     if (!action) return;
     if (window.GrpShell.getScreen() === "game") event.preventDefault();
     if (down) keys.add(action);
@@ -388,7 +411,7 @@ function boot() {
   }
 
   function clearTouch() {
-    ["throttle", "brake", "left", "right"].forEach((action) => keys.delete(action));
+    ["throttle", "brake", "handbrake", "left", "right"].forEach((action) => keys.delete(action));
     const pad = document.getElementById("game-touch");
     if (!pad) return;
     pad.querySelectorAll("button[data-touch]").forEach((btn) => {
