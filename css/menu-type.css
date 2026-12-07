@@ -1,0 +1,67 @@
+/* 主選單項文字與字體。只作用於 #screen-menu 的掛點：
+   #menu-title、[data-menu-item]、.menu-item__label。
+   視覺項「新遊戲／設定」，不做功能。
+   不改佈局、不改 #start-actions、不改畫面切換。 */
+
+#screen-menu #menu-title,
+#screen-menu [data-menu-item],
+#screen-menu .menu-item__label {
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-style: normal;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 0;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#screen-menu #menu-title {
+  color: #f6efe0;
+  font-weight: 900;
+  font-size: clamp(1.65rem, 2.2vw + 1rem, 2.35rem);
+  letter-spacing: 0.42em;
+  margin-inline-end: -0.42em;
+  line-height: 1.15;
+}
+
+#screen-menu [data-menu-item] {
+  color: #f0e6d4;
+  font-weight: 700;
+}
+
+#screen-menu .menu-item__label {
+  display: block;
+  color: #f0e6d4;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 0.35vw + 1rem, 1.2rem);
+  letter-spacing: 0.22em;
+  margin-inline-end: -0.22em;
+  line-height: 1.3;
+}
+
+#screen-menu [data-menu-item]:hover .menu-item__label,
+#screen-menu [data-menu-item]:focus-visible .menu-item__label {
+  color: #fff8ea;
+}
+
+@media (max-width: 480px) {
+  #screen-menu #menu-title {
+    letter-spacing: 0.32em;
+    margin-inline-end: -0.32em;
+  }
+
+  #screen-menu .menu-item__label {
+    letter-spacing: 0.16em;
+    margin-inline-end: -0.16em;
+  }
+}
+
+@media (prefers-contrast: more) {
+  #screen-menu #menu-title,
+  #screen-menu [data-menu-item],
+  #screen-menu .menu-item__label,
+  #screen-menu [data-menu-item]:hover .menu-item__label,
+  #screen-menu [data-menu-item]:focus-visible .menu-item__label {
+    color: #fff8ea;
+  }
+}
