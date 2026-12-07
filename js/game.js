@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { addBuildings } from "./buildings.js";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;
@@ -581,65 +582,8 @@ function makeWorld() {
   yard.receiveShadow = true;
   group.add(yard);
 
-  const layouts = [
-    { x: -42, z: 18, w: 22, d: 12, h: 9 },
-    { x: -44, z: 42, w: 16, d: 18, h: 14 },
-    { x: 40, z: 16, w: 18, d: 14, h: 8 },
-    { x: 46, z: 44, w: 14, d: 22, h: 16 },
-    { x: -18, z: 58, w: 28, d: 10, h: 7 },
-    { x: 16, z: 62, w: 20, d: 10, h: 11 },
-    { x: -40, z: -22, w: 20, d: 14, h: 10 },
-    { x: -46, z: -48, w: 14, d: 20, h: 18 },
-    { x: 38, z: -20, w: 16, d: 12, h: 8 },
-    { x: 44, z: -46, w: 22, d: 16, h: 13 },
-    { x: -14, z: -60, w: 24, d: 10, h: 9 },
-    { x: 18, z: -58, w: 18, d: 10, h: 7 },
-    { x: -72, z: 8, w: 12, d: 30, h: 15 },
-    { x: 74, z: -6, w: 12, d: 28, h: 12 },
-    { x: -8, z: 92, w: 36, d: 14, h: 8 },
-    { x: 10, z: -92, w: 32, d: 12, h: 10 },
-    { x: -78, z: -36, w: 16, d: 16, h: 22 },
-    { x: 80, z: 36, w: 14, d: 18, h: 20 },
-  ];
-
-  const palettes = [0x1c1a16, 0x241f18, 0x171614, 0x2a241b, 0x1a1814];
-  const facade = makeFacadeTexture();
   const colliders = [];
-
-  layouts.forEach((spec, i) => {
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(spec.w, spec.h, spec.d),
-      new THREE.MeshStandardMaterial({
-        color: palettes[i % palettes.length],
-        map: facade,
-        roughness: 0.86,
-        metalness: 0.08,
-      })
-    );
-    body.position.set(spec.x, spec.h / 2, spec.z);
-    body.castShadow = true;
-    body.receiveShadow = true;
-    group.add(body);
-
-    const roof = new THREE.Mesh(
-      new THREE.BoxGeometry(spec.w * 0.96, 0.45, spec.d * 0.96),
-      new THREE.MeshStandardMaterial({
-        color: 0x12110f,
-        roughness: 0.9,
-        metalness: 0.05,
-      })
-    );
-    roof.position.set(spec.x, spec.h + 0.2, spec.z);
-    roof.castShadow = true;
-    group.add(roof);
-
-    colliders.push({
-      minX: spec.x - spec.w / 2,
-      maxX: spec.x + spec.w / 2,
-      minZ: spec.z - spec.d / 2,
-      maxZ: spec.z + spec.d / 2,
-    });
-  });
+  addBuildings(group, colliders);
 
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(WORLD_LIMIT + 1.2, 0.7, 8, 96),
@@ -655,27 +599,6 @@ function makeWorld() {
   group.add(ring);
 
   return { group, colliders };
-}
-
-function makeFacadeTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#2a241b";
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.fillStyle = "rgba(12, 10, 8, 0.85)";
-  for (let y = 16; y < 240; y += 28) {
-    for (let x = 14; x < 240; x += 22) {
-      ctx.fillRect(x, y, 12, 18);
-    }
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
-  tex.anisotropy = 4;
-  return tex;
 }
 
 function clamp01(value) {
