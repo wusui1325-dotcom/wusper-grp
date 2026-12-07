@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { addBuildings } from "./buildings.js?v=7bf4a9b";
-import { addRoads } from "./roads.js?v=7bf4a9b";
+import { addBuildings } from "./buildings.js?v=bd17277";
+import { addRoads } from "./roads.js?v=bd17277";
+import { createTraffic } from "./npcs.js?v=bd17277";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;
@@ -83,6 +84,7 @@ function boot() {
   scene.add(car.root);
 
   let audio = null;
+  let traffic = null;
   let running = false;
   let raf = 0;
   let failed = false;
@@ -106,6 +108,13 @@ function boot() {
       car.root.add(model);
       car.wheels = collectWheels(model);
       car.ready = true;
+      if (!traffic) {
+        traffic = createTraffic({
+          scene,
+          sourceModel: model,
+          collectWheels,
+        });
+      }
       resetCar();
     },
     undefined,
@@ -173,6 +182,7 @@ function boot() {
     camera.position.copy(camPos);
     camera.lookAt(camTarget);
     if (speedEl) speedEl.textContent = "0";
+    if (traffic) traffic.reset();
   }
 
   function tick() {
@@ -180,6 +190,7 @@ function boot() {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (running && car.ready) {
       stepDrive(dt);
+      if (traffic) traffic.step(dt, car.root.position);
       stepCamera(dt);
       if (audio) audio.setRunning(true, car.speed);
       if (speedEl) {
@@ -262,6 +273,20 @@ function boot() {
           speed -= vn * nDot;
         }
         moved = true;
+      }
+      if (traffic) {
+        for (const box of traffic.getColliders()) {
+          const hit = overlapObbAabb(x, z, car.heading, box);
+          if (!hit) continue;
+          x += hit.nx * hit.depth;
+          z += hit.nz * hit.depth;
+          const nDot = forwardX * hit.nx + forwardZ * hit.nz;
+          const vn = speed * nDot;
+          if (vn < 0) {
+            speed -= vn * nDot;
+          }
+          moved = true;
+        }
       }
       if (!moved) break;
     }
