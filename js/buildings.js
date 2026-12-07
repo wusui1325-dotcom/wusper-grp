@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { addEnterableBlock } from "./enterable.js?v=street1";
 
 const BASE_Y = 0.04;
 
@@ -35,6 +36,7 @@ export function addBuildings(group, colliders) {
     build(b, mats);
     commit(b);
   }
+  addEnterableBlock(group, colliders);
   warnIfBlocksSpawn(colliders);
 }
 
