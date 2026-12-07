@@ -23,5 +23,6 @@
 - `js/app.js`：提供 `window.GrpShell.showScreen("start" | "menu")` 切換畫面，按鈕與過渡動畫交給 claude
 - `css/app.css`：只有佈局與基本樣式
 - `css/title.css`：自創標題字，只作用於 `#game-title`；正式名定了只需改標題文字
+- `css/atmosphere.css`：開始畫面背景氣氛，只作用於 `#screen-start`
 
 靜態站根目錄即為此 repo 根目錄，方便掛到 Cloudflare Pages 或 Workers Sites。
