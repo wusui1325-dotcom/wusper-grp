@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { APPROACH, approachContent, auditApproach, solidRuns } from "./approach-plan.js?v=f71c16e";
+import { APPROACH, approachContent, auditApproach, solidRuns } from "./approach-plan.js?v=f4b04d8";
 
 // Three original yards along the drive north to the gold marker.
 // Reed gallery opens south off the north cross street. Brine house and

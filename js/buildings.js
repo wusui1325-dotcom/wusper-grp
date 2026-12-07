@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { addEnterableBlock } from "./enterable.js?v=f71c16e";
+import { addEnterableBlock } from "./enterable.js?v=f4b04d8";
 
 const BASE_Y = 0.04;
 
