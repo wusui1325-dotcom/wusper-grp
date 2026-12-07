@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { addBuildings } from "./buildings.js?v=bd17277";
-import { addRoads } from "./roads.js?v=bd17277";
-import { createTraffic } from "./npcs.js?v=bd17277";
+import { addBuildings } from "./buildings.js?v=street1";
+import { addRoads } from "./roads.js?v=street1";
+import { createTraffic } from "./npcs.js?v=street1";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;
@@ -621,7 +621,7 @@ function makeWorld() {
   group.add(mesh);
 
   const colliders = [];
-  addRoads(group);
+  addRoads(group, colliders);
   addBuildings(group, colliders);
 
   const ring = new THREE.Mesh(
