@@ -1,11 +1,12 @@
 import * as THREE from "three";
 
-// Landmarks for the short route in js/objective.js. The first pair flanks
-// MARKER at (0, 57). The east court marks the drive-in to MARKER_EAST at
-// (19.2, 57), which now sits inside the reed hall, so the plaza stays
-// outside the south door. The home court frames MARKER_HOME at (0, 0) on
-// the spawn cross, with posts only on the north corner walks. Plazas have
-// no colliders. Lighting is local glow only. Driving is unchanged.
+// Landmarks for the route in js/objective.js. The first pair flanks MARKER
+// at (0, 57). The east court marks the drive-in to MARKER_EAST (19.2, 57)
+// outside the reed hall door. The home court frames MARKER_HOME at (0, 0).
+// Cargo courts sit outside the dye-hall north door (pickup -25.05, -19.0)
+// and the copper-lane north door (drop 9.825, -18.9). Posts stay off the
+// vehicle bay. Plazas have no colliders. Lighting is local glow only.
+// Driving and objective logic are unchanged.
 
 const SITES = [
   { x: 12.4, z: 57 },
@@ -22,6 +23,17 @@ const HOME_POSTS = [
   { x: 6.01, z: 4.91 },
 ];
 
+// Outside the dye and copper north doors, clear of the 3.9m vehicle bay.
+const PICKUP_POSTS = [
+  { x: -28.45, z: -10.5 },
+  { x: -21.65, z: -10.5 },
+];
+
+const DROP_POSTS = [
+  { x: 7.48, z: -10.2 },
+  { x: 12.17, z: -10.2 },
+];
+
 export function addLandmark(group, colliders) {
   const mats = makeMaterials();
   const root = new THREE.Group();
@@ -32,6 +44,7 @@ export function addLandmark(group, colliders) {
   }
   addEastCourt(root, mats, colliders);
   addHomeCourt(root, mats, colliders);
+  addCargoCourts(root, mats, colliders);
 
   group.add(root);
 }
@@ -258,6 +271,144 @@ function addHomeLantern(root, mats, x, z, colliders) {
   }
 }
 
+
+function addCargoCourts(root, mats, colliders) {
+  // Driveable courts on the mid-street approaches. Pickup is inside the dye
+  // hall, drop is inside the copper lane, so these stay outside the doors
+  // and off the vehicle opening.
+  addCargoCourt(root, mats, {
+    x: -25.05,
+    z: -11.3,
+    w: 5.4,
+    d: 5.2,
+    slab: mats.dyePlaza,
+    runner: mats.dyeRunner,
+    posts: PICKUP_POSTS,
+    style: "pickup",
+    colliders,
+  });
+  addCargoCourt(root, mats, {
+    x: 9.825,
+    z: -10.8,
+    w: 4.6,
+    d: 4.8,
+    slab: mats.dropPlaza,
+    runner: mats.dropRunner,
+    posts: DROP_POSTS,
+    style: "drop",
+    colliders,
+  });
+}
+
+function addCargoCourt(root, mats, spec) {
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(spec.w, 0.05, spec.d), spec.slab);
+  slab.position.set(spec.x, 0.052, spec.z);
+  slab.receiveShadow = true;
+  root.add(slab);
+
+  const runner = new THREE.Mesh(
+    new THREE.BoxGeometry(Math.max(2.4, spec.w - 1.35), 0.03, spec.d + 0.12),
+    spec.runner
+  );
+  runner.position.set(spec.x, 0.078, spec.z);
+  runner.receiveShadow = true;
+  root.add(runner);
+
+  for (const site of spec.posts) {
+    if (spec.style === "pickup") addPickupLantern(root, mats, site.x, site.z, spec.colliders);
+    else addDropLantern(root, mats, site.x, site.z, spec.colliders);
+  }
+}
+
+function addPickupLantern(root, mats, x, z, colliders) {
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.95), mats.dyeStone);
+  base.position.set(x, 0.36, z);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  root.add(base);
+
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.2, 0.42), mats.dyeTimber);
+  shaft.position.set(x, 2.55, z);
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  root.add(shaft);
+
+  for (const y of [1.35, 2.55, 3.75]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.1, 0.58), mats.dyeBand);
+    band.position.set(x, y, z);
+    band.castShadow = true;
+    root.add(band);
+  }
+
+  const cage = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.05, 0.7), mats.dyeBand);
+  cage.position.set(x, 5.0, z);
+  cage.castShadow = true;
+  root.add(cage);
+
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 8), mats.dyeLamp);
+  lamp.position.set(x, 4.98, z);
+  root.add(lamp);
+
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.55, 4), mats.dyeTimber);
+  cap.rotation.y = Math.PI / 4;
+  cap.position.set(x, 5.68, z);
+  cap.castShadow = true;
+  root.add(cap);
+
+  const glow = new THREE.PointLight(0xffc878, 1.05, 10, 2);
+  glow.position.set(x, 4.98, z);
+  glow.castShadow = false;
+  root.add(glow);
+
+  if (colliders) {
+    colliders.push({ minX: x - 0.48, maxX: x + 0.48, minZ: z - 0.48, maxZ: z + 0.48 });
+  }
+}
+
+function addDropLantern(root, mats, x, z, colliders) {
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.6, 8), mats.dropStone);
+  base.position.set(x, 0.35, z);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  root.add(base);
+
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 4.0, 8), mats.dropCopper);
+  shaft.position.set(x, 2.45, z);
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  root.add(shaft);
+
+  for (const y of [1.2, 2.45, 3.65]) {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.09, 8), mats.dropBand);
+    band.position.set(x, y, z);
+    band.castShadow = true;
+    root.add(band);
+  }
+
+  const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.0, 8), mats.dropBand);
+  cage.position.set(x, 4.85, z);
+  cage.castShadow = true;
+  root.add(cage);
+
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), mats.dropLamp);
+  lamp.position.set(x, 4.82, z);
+  root.add(lamp);
+
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.52, 8), mats.dropCopper);
+  cap.position.set(x, 5.52, z);
+  cap.castShadow = true;
+  root.add(cap);
+
+  const glow = new THREE.PointLight(0xffc4a0, 1.05, 10, 2);
+  glow.position.set(x, 4.82, z);
+  glow.castShadow = false;
+  root.add(glow);
+
+  if (colliders) {
+    colliders.push({ minX: x - 0.5, maxX: x + 0.5, minZ: z - 0.5, maxZ: z + 0.5 });
+  }
+}
+
 function makeMaterials() {
   return {
     plaza: new THREE.MeshStandardMaterial({
@@ -348,6 +499,70 @@ function makeMaterials() {
       color: 0x5c5040,
       roughness: 0.42,
       metalness: 0.48,
+    }),
+    dyePlaza: new THREE.MeshStandardMaterial({
+      color: 0xc4a070,
+      roughness: 0.88,
+      metalness: 0.04,
+    }),
+    dyeRunner: new THREE.MeshStandardMaterial({
+      color: 0x8a5a32,
+      roughness: 0.8,
+      metalness: 0.06,
+    }),
+    dyeStone: new THREE.MeshStandardMaterial({
+      color: 0xb89a72,
+      roughness: 0.86,
+      metalness: 0.04,
+    }),
+    dyeTimber: new THREE.MeshStandardMaterial({
+      color: 0x6a3e24,
+      roughness: 0.82,
+      metalness: 0.05,
+    }),
+    dyeBand: new THREE.MeshStandardMaterial({
+      color: 0x7a5230,
+      roughness: 0.48,
+      metalness: 0.4,
+    }),
+    dyeLamp: new THREE.MeshStandardMaterial({
+      color: 0xffe0a8,
+      emissive: 0xffb45a,
+      emissiveIntensity: 1.45,
+      roughness: 0.25,
+      metalness: 0.05,
+    }),
+    dropPlaza: new THREE.MeshStandardMaterial({
+      color: 0xb08a72,
+      roughness: 0.86,
+      metalness: 0.1,
+    }),
+    dropRunner: new THREE.MeshStandardMaterial({
+      color: 0x8a4a32,
+      roughness: 0.72,
+      metalness: 0.28,
+    }),
+    dropStone: new THREE.MeshStandardMaterial({
+      color: 0xa89880,
+      roughness: 0.86,
+      metalness: 0.08,
+    }),
+    dropCopper: new THREE.MeshStandardMaterial({
+      color: 0x8a5a38,
+      roughness: 0.45,
+      metalness: 0.55,
+    }),
+    dropBand: new THREE.MeshStandardMaterial({
+      color: 0x6a3e28,
+      roughness: 0.4,
+      metalness: 0.58,
+    }),
+    dropLamp: new THREE.MeshStandardMaterial({
+      color: 0xffd0b0,
+      emissive: 0xff8a50,
+      emissiveIntensity: 1.4,
+      roughness: 0.25,
+      metalness: 0.08,
     }),
   };
 }
