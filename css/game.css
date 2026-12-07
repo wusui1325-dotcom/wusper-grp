@@ -144,6 +144,47 @@
   pointer-events: none;
 }
 
+.game-shell__bearing {
+  position: absolute;
+  z-index: 2;
+  top: 3.05rem;
+  left: 50%;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0;
+  pointer-events: none;
+  transform: translateX(-50%) rotate(0deg);
+  transform-origin: center center;
+  opacity: 0.96;
+  transition: opacity 0.2s ease;
+}
+
+.game-shell__bearing.is-idle {
+  opacity: 0;
+}
+
+.game-shell__bearing-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 195, 122, 0.45);
+  background: rgba(12, 9, 6, 0.28);
+  box-shadow: 0 1px 8px rgba(12, 9, 6, 0.45);
+}
+
+.game-shell__bearing-arrow {
+  position: absolute;
+  left: 50%;
+  top: 0.2rem;
+  width: 0;
+  height: 0;
+  border-left: 0.38rem solid transparent;
+  border-right: 0.38rem solid transparent;
+  border-bottom: 0.88rem solid #e8c37a;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 4px rgba(12, 9, 6, 0.7));
+}
+
 .game-shell__error {
   left: 50%;
   top: 50%;

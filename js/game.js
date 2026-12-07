@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { addBuildings } from "./buildings.js?v=f71c16e";
-import { addRoads } from "./roads.js?v=f71c16e";
-import { createTraffic } from "./npcs.js?v=f71c16e";
-import { createObjective } from "./objective.js?v=f71c16e";
+import { addBuildings } from "./buildings.js?v=guide1";
+import { addRoads } from "./roads.js?v=guide1";
+import { createTraffic } from "./npcs.js?v=guide1";
+import { createObjective } from "./objective.js?v=guide1";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;
@@ -197,7 +197,7 @@ function boot() {
     if (running && car.ready) {
       stepDrive(dt);
       if (traffic) traffic.step(dt, car.root.position);
-      if (objective) objective.step(dt, car.root.position);
+      if (objective) objective.step(dt, car.root.position, car.heading);
       stepCamera(dt);
       if (audio) audio.setRunning(true, car.speed);
       if (speedEl) {

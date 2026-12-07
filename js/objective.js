@@ -1,8 +1,7 @@
 import * as THREE from "three";
 
-// Short route first: north gold marker, east way-beacon, then back near
-// spawn. After that, pick up cargo in the south-west enterable hall and
-// deliver it to the south-east hall. Markers have no colliders.
+// Short route, then cargo, then a final return to the spawn court.
+// A HUD arrow points toward the current marker. Markers have no colliders.
 
 export const MARKER = { x: 0, z: 57 };
 export const MARKER_EAST = { x: 19.2, z: 57 };
@@ -27,8 +26,19 @@ const TEXT = {
   pick: "開進南側西邊的屋子取貨",
   pickDone: "已取貨",
   drop: "把貨開到南側東邊的屋子交貨",
-  dropDone: "已完成取送",
+  dropDone: "已交貨",
+  returnHome: "開回起點石庭",
+  allDone: "已完成全部路線",
 };
+
+function activeTarget(stage) {
+  if (stage === 0) return MARKER;
+  if (stage === 2) return MARKER_EAST;
+  if (stage === 4 || stage === 10) return MARKER_HOME;
+  if (stage === 6) return MARKER_PICKUP;
+  if (stage === 8) return MARKER_DROP;
+  return null;
+}
 
 export function createObjective({ scene, getVolume }) {
   const gold = buildMarker({ radius: 4.2, beam: 11, light: 2.1, lightRange: 20, sealY: 2.55 });
@@ -55,6 +65,7 @@ export function createObjective({ scene, getVolume }) {
   scene.add(drop.group);
 
   const hud = ensureHud();
+  const bearing = ensureBearing();
   let stage = 0;
   let time = 0;
   let hold = 0;
@@ -65,7 +76,7 @@ export function createObjective({ scene, getVolume }) {
     east.group.visible = stage >= 2;
     home.group.visible = stage >= 4;
     east.setComplete(stage >= 3);
-    home.setComplete(stage >= 5);
+    home.setComplete((stage >= 5 && stage < 10) || stage >= 11);
     pickup.group.visible = stage >= 6;
     drop.group.visible = stage >= 8;
     pickup.setComplete(stage >= 7);
@@ -82,7 +93,9 @@ export function createObjective({ scene, getVolume }) {
     else if (stage === 6) setHud(hud, TEXT.pick, false);
     else if (stage === 7) setHud(hud, TEXT.pickDone, true);
     else if (stage === 8) setHud(hud, TEXT.drop, false);
-    else setHud(hud, TEXT.dropDone, true);
+    else if (stage === 9) setHud(hud, TEXT.dropDone, true);
+    else if (stage === 10) setHud(hud, TEXT.returnHome, false);
+    else setHud(hud, TEXT.allDone, true);
   }
 
   function reset() {
@@ -91,6 +104,7 @@ export function createObjective({ scene, getVolume }) {
     hold = 0;
     chimed.clear();
     applyStage();
+    setBearing(bearing, null, null, null);
   }
 
   function chime(key, notes) {
@@ -106,15 +120,16 @@ export function createObjective({ scene, getVolume }) {
     chime(key, notes);
   }
 
-  function step(dt, pos) {
+  function step(dt, pos, heading) {
     time += dt;
     gold.pulse(time, stage >= 1);
     if (east.group.visible) east.pulse(time, stage >= 3);
-    if (home.group.visible) home.pulse(time, stage >= 5);
+    if (home.group.visible) home.pulse(time, stage >= 11 ? true : stage >= 5 && stage < 10);
     if (pickup.group.visible) pickup.pulse(time, stage >= 7);
     if (drop.group.visible) drop.pulse(time, stage >= 9);
 
-    if (stage === 1 || stage === 3 || stage === 5 || stage === 7) {
+    if (stage === 1 || stage === 3 || stage === 5 || stage === 7 || stage === 9) {
+      setBearing(bearing, null, null, null);
       hold += dt;
       if (hold >= HOLD) {
         hold = 0;
@@ -123,7 +138,10 @@ export function createObjective({ scene, getVolume }) {
       }
       return;
     }
-    if (stage >= 9 || !pos) return;
+
+    setBearing(bearing, pos, heading, activeTarget(stage));
+
+    if (stage >= 11 || !pos) return;
 
     if (stage === 0 && Math.hypot(pos.x - MARKER.x, pos.z - MARKER.z) <= GOLD_ARRIVE) {
       reach(1, "gold", [523.25, 783.99]);
@@ -135,6 +153,8 @@ export function createObjective({ scene, getVolume }) {
       reach(7, "pick", [392, 523.25]);
     } else if (stage === 8 && Math.hypot(pos.x - MARKER_DROP.x, pos.z - MARKER_DROP.z) <= DROP_ARRIVE) {
       reach(9, "drop", [523.25, 659.25, 783.99]);
+    } else if (stage === 10 && Math.hypot(pos.x - MARKER_HOME.x, pos.z - MARKER_HOME.z) <= HOME_ARRIVE) {
+      reach(11, "returnHome", [523.25, 659.25, 880]);
     }
   }
 
@@ -331,6 +351,38 @@ function buildCrate() {
   strap.position.y = 0.3;
   crate.add(strap);
   return crate;
+}
+
+
+function ensureBearing() {
+  let el = document.querySelector("#screen-game .game-shell__bearing");
+  if (el) return el;
+  const shell = document.querySelector("#screen-game .game-shell");
+  if (!shell) return null;
+  el = document.createElement("div");
+  el.className = "game-shell__bearing is-idle";
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML =
+    '<span class="game-shell__bearing-disc"></span><span class="game-shell__bearing-arrow"></span>';
+  shell.appendChild(el);
+  return el;
+}
+
+function setBearing(el, pos, heading, target) {
+  if (!el) return;
+  if (!pos || !target || heading == null || !Number.isFinite(heading)) {
+    el.classList.add("is-idle");
+    return;
+  }
+  const dx = target.x - pos.x;
+  const dz = target.z - pos.z;
+  if (dx * dx + dz * dz < 0.36) {
+    el.classList.add("is-idle");
+    return;
+  }
+  const deg = ((Math.atan2(dx, dz) - heading) * 180) / Math.PI;
+  el.classList.remove("is-idle");
+  el.style.transform = `translateX(-50%) rotate(${deg}deg)`;
 }
 
 function ensureHud() {
