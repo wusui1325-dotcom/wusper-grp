@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { addLandmark } from "./landmark.js?v=landmark1";
+import { addStreetDetails, blocksDoor } from "./street-details.js?v=aprons1";
 
 // First original block roads, sidewalks, and street furniture.
 // Routed around the building footprints in js/buildings.js (CLUSTER).
@@ -157,6 +158,7 @@ export function addRoads(group, colliders) {
   }
 
   addStreetProps(roads, mats, tiles, colliders);
+  addStreetDetails(roads, colliders);
   addLandmark(roads, colliders);
 
   group.add(roads);
@@ -396,6 +398,7 @@ function addStreetProps(roads, mats, tiles, colliders) {
   function free(x, z, r, alsoSpawn) {
     const box = boxOf(x, z, r * 2, r * 2, 0);
     if (hitsFoot(box)) return false;
+    if (blocksDoor(box)) return false;
     if (alsoSpawn && inSpawn(box)) return false;
     for (const u of used) {
       if (Math.hypot(u.x - x, u.z - z) < u.r + r) return false;
