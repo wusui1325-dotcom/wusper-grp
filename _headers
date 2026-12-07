@@ -1,0 +1,6 @@
+# Keep JS/CSS revalidated so a new deploy is not hidden behind the zone's 4-hour cache.
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
