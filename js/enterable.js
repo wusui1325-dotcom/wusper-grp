@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { addApproachYards } from "./approach.js?v=approach1";
 
 // Second roadside set. These are not solid footprints: each wall is its own
 // {minX,maxX,minZ,maxZ} slab, and vehicle bays are left out of that list so
@@ -39,6 +40,8 @@ export function addEnterableBlock(group, colliders) {
     build(b, mats);
     commit(b);
   }
+  // North-approach yards sit beyond this block: reed gallery, brine house, lantern court.
+  addApproachYards(group, colliders);
   warnIfLanesOrRoadsBlocked(colliders.slice(before));
 }
 
