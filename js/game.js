@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { addBuildings } from "./buildings.js?v=5c2aa50";
-import { addRoads } from "./roads.js?v=5c2aa50";
+import { addBuildings } from "./buildings.js?v=7bf4a9b";
+import { addRoads } from "./roads.js?v=7bf4a9b";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;
