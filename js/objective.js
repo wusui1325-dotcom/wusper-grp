@@ -1,15 +1,20 @@
 import * as THREE from "three";
 
-// Short completable route: north gold marker, then a marker near the
-// east way-beacon, then back near the spawn. Markers have no colliders.
+// Short route first: north gold marker, east way-beacon, then back near
+// spawn. After that, pick up cargo in the south-west enterable hall and
+// deliver it to the south-east hall. Markers have no colliders.
 
 export const MARKER = { x: 0, z: 57 };
 export const MARKER_EAST = { x: 19.2, z: 57 };
 export const MARKER_HOME = { x: 0, z: 0 };
+export const MARKER_PICKUP = { x: -25.05, z: -19.0 };
+export const MARKER_DROP = { x: 9.825, z: -18.9 };
 
 const GOLD_ARRIVE = 5.8;
 const EAST_ARRIVE = 5.0;
 const HOME_ARRIVE = 5.8;
+const PICKUP_ARRIVE = 3.1;
+const DROP_ARRIVE = 2.6;
 const HOLD = 1.15;
 
 const TEXT = {
@@ -18,7 +23,11 @@ const TEXT = {
   east: "開到東側燈塔附近的標記",
   eastDone: "已到達東側標記",
   home: "開回起點附近的標記",
-  homeDone: "已完成這條路線",
+  homeDone: "已回到起點",
+  pick: "開進南側西邊的屋子取貨",
+  pickDone: "已取貨",
+  drop: "把貨開到南側東邊的屋子交貨",
+  dropDone: "已完成取送",
 };
 
 export function createObjective({ scene, getVolume }) {
@@ -37,6 +46,14 @@ export function createObjective({ scene, getVolume }) {
   home.group.position.set(MARKER_HOME.x, 0, MARKER_HOME.z);
   scene.add(home.group);
 
+  const pickup = buildCargoStop();
+  pickup.group.position.set(MARKER_PICKUP.x, 0, MARKER_PICKUP.z);
+  scene.add(pickup.group);
+
+  const drop = buildCargoStop();
+  drop.group.position.set(MARKER_DROP.x, 0, MARKER_DROP.z);
+  scene.add(drop.group);
+
   const hud = ensureHud();
   let stage = 0;
   let time = 0;
@@ -49,13 +66,23 @@ export function createObjective({ scene, getVolume }) {
     home.group.visible = stage >= 4;
     east.setComplete(stage >= 3);
     home.setComplete(stage >= 5);
+    pickup.group.visible = stage >= 6;
+    drop.group.visible = stage >= 8;
+    pickup.setComplete(stage >= 7);
+    pickup.setCrateVisible(stage === 6);
+    drop.setComplete(stage >= 9);
+    drop.setCrateVisible(stage >= 9);
 
     if (stage === 0) setHud(hud, TEXT.gold, false);
     else if (stage === 1) setHud(hud, TEXT.goldDone, true);
     else if (stage === 2) setHud(hud, TEXT.east, false);
     else if (stage === 3) setHud(hud, TEXT.eastDone, true);
     else if (stage === 4) setHud(hud, TEXT.home, false);
-    else setHud(hud, TEXT.homeDone, true);
+    else if (stage === 5) setHud(hud, TEXT.homeDone, true);
+    else if (stage === 6) setHud(hud, TEXT.pick, false);
+    else if (stage === 7) setHud(hud, TEXT.pickDone, true);
+    else if (stage === 8) setHud(hud, TEXT.drop, false);
+    else setHud(hud, TEXT.dropDone, true);
   }
 
   function reset() {
@@ -84,8 +111,10 @@ export function createObjective({ scene, getVolume }) {
     gold.pulse(time, stage >= 1);
     if (east.group.visible) east.pulse(time, stage >= 3);
     if (home.group.visible) home.pulse(time, stage >= 5);
+    if (pickup.group.visible) pickup.pulse(time, stage >= 7);
+    if (drop.group.visible) drop.pulse(time, stage >= 9);
 
-    if (stage === 1 || stage === 3) {
+    if (stage === 1 || stage === 3 || stage === 5 || stage === 7) {
       hold += dt;
       if (hold >= HOLD) {
         hold = 0;
@@ -94,7 +123,7 @@ export function createObjective({ scene, getVolume }) {
       }
       return;
     }
-    if (stage >= 5 || !pos) return;
+    if (stage >= 9 || !pos) return;
 
     if (stage === 0 && Math.hypot(pos.x - MARKER.x, pos.z - MARKER.z) <= GOLD_ARRIVE) {
       reach(1, "gold", [523.25, 783.99]);
@@ -102,6 +131,10 @@ export function createObjective({ scene, getVolume }) {
       reach(3, "east", [440, 659.25]);
     } else if (stage === 4 && Math.hypot(pos.x - MARKER_HOME.x, pos.z - MARKER_HOME.z) <= HOME_ARRIVE) {
       reach(5, "home", [523.25, 659.25, 880]);
+    } else if (stage === 6 && Math.hypot(pos.x - MARKER_PICKUP.x, pos.z - MARKER_PICKUP.z) <= PICKUP_ARRIVE) {
+      reach(7, "pick", [392, 523.25]);
+    } else if (stage === 8 && Math.hypot(pos.x - MARKER_DROP.x, pos.z - MARKER_DROP.z) <= DROP_ARRIVE) {
+      reach(9, "drop", [523.25, 659.25, 783.99]);
     }
   }
 
@@ -187,6 +220,117 @@ function buildMarker({ radius, beam, light, lightRange, sealY }) {
       point.intensity = (isDone ? light * 0.67 : light * 0.86) + wave * (light * 0.24);
     },
   };
+}
+
+function buildCargoStop() {
+  const group = new THREE.Group();
+  group.name = "objective-cargo";
+
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: 0x6aaaa4,
+    emissive: 0x3e8f88,
+    emissiveIntensity: 0.5,
+    metalness: 0.45,
+    roughness: 0.36,
+  });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.07, 10, 40), ringMat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.06;
+  ring.receiveShadow = true;
+  group.add(ring);
+
+  const pad = new THREE.Mesh(
+    new THREE.CircleGeometry(1.75, 28),
+    new THREE.MeshStandardMaterial({
+      color: 0x2c3534,
+      emissive: 0x16302e,
+      emissiveIntensity: 0.18,
+      metalness: 0.08,
+      roughness: 0.86,
+    })
+  );
+  pad.rotation.x = -Math.PI / 2;
+  pad.position.y = 0.04;
+  pad.receiveShadow = true;
+  group.add(pad);
+
+  const sealMat = new THREE.MeshStandardMaterial({
+    color: 0x9fd9d2,
+    emissive: 0x4eaaa2,
+    emissiveIntensity: 0.62,
+    metalness: 0.5,
+    roughness: 0.3,
+  });
+  const seal = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), sealMat);
+  seal.position.y = 1.55;
+  seal.castShadow = true;
+  group.add(seal);
+
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xbfeae4,
+    transparent: true,
+    opacity: 0.14,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.32, 2.7, 12, 1, true), beamMat);
+  beam.position.y = 1.55;
+  group.add(beam);
+
+  const light = new THREE.PointLight(0xb7e4dc, 0.85, 8, 2);
+  light.position.y = 1.6;
+  group.add(light);
+
+  const crate = buildCrate();
+  crate.position.set(-1.15, 0, 0);
+  group.add(crate);
+
+  return {
+    group,
+    setComplete(on) {
+      ringMat.color.set(on ? 0xd8f4f0 : 0x6aaaa4);
+      ringMat.emissive.set(on ? 0xc5ebe6 : 0x3e8f88);
+      sealMat.color.set(on ? 0xeffaf7 : 0x9fd9d2);
+      beamMat.opacity = on ? 0.2 : 0.14;
+    },
+    setCrateVisible(on) {
+      crate.visible = on;
+    },
+    pulse(time, isDone) {
+      const wave = 0.5 + 0.5 * Math.sin(time * (isDone ? 1.4 : 3.1));
+      ringMat.emissiveIntensity = (isDone ? 0.35 : 0.42) + wave * (isDone ? 0.16 : 0.32);
+      sealMat.emissiveIntensity = (isDone ? 0.4 : 0.52) + wave * 0.26;
+      seal.rotation.y = time * (isDone ? 0.35 : 0.7);
+      beamMat.opacity = (isDone ? 0.12 : 0.1) + wave * 0.08;
+      light.intensity = (isDone ? 0.55 : 0.8) + wave * 0.22;
+    },
+  };
+}
+
+function buildCrate() {
+  const crate = new THREE.Group();
+  crate.name = "objective-crate";
+  const wood = new THREE.MeshStandardMaterial({
+    color: 0x8a6a3b,
+    emissive: 0x2a1c0c,
+    emissiveIntensity: 0.12,
+    metalness: 0.08,
+    roughness: 0.78,
+  });
+  const band = new THREE.MeshStandardMaterial({
+    color: 0x4a5f5c,
+    metalness: 0.35,
+    roughness: 0.48,
+  });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 0.5), wood);
+  box.position.y = 0.22;
+  box.castShadow = true;
+  box.receiveShadow = true;
+  crate.add(box);
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 0.12), band);
+  strap.position.y = 0.3;
+  crate.add(strap);
+  return crate;
 }
 
 function ensureHud() {
