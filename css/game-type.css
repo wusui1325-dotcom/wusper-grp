@@ -34,7 +34,9 @@
 #screen-game .game-shell__hint,
 #screen-game .game-shell__error,
 #screen-game .game-shell__objective,
-#screen-game .game-shell__bearing {
+#screen-game .game-shell__bearing,
+#screen-game .game-shell__time,
+#screen-game .game-shell__best {
   color: #f0e6d4;
   font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
   font-weight: 700;
@@ -87,6 +89,34 @@
   border-bottom-color: #e8c37a;
 }
 
+#screen-game .game-shell__time,
+#screen-game .game-shell__best {
+  color: #e8c37a;
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-size: clamp(0.85rem, 0.25vw + 0.8rem, 1rem);
+  text-shadow: 0 1px 8px rgba(12, 9, 6, 0.7);
+}
+
+#screen-game .game-shell__times.is-done .game-shell__time {
+  color: #fff8ea;
+}
+
+#screen-game .game-shell__rerun {
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 0.25vw + 0.85rem, 1.05rem);
+  letter-spacing: 0.18em;
+  color: #f0e6d4;
+  text-shadow: 0 1px 8px rgba(12, 9, 6, 0.7);
+}
+
+#screen-game .game-shell__rerun:hover,
+#screen-game .game-shell__rerun:focus-visible {
+  color: #fff8ea;
+}
+
 #screen-game .game-shell__error {
   font-size: 1.05rem;
   color: #fff8ea;
@@ -103,6 +133,8 @@
   #screen-game .game-shell__error,
   #screen-game .game-shell__objective,
   #screen-game .game-shell__bearing,
+  #screen-game .game-shell__time,
+  #screen-game .game-shell__best,
   #screen-game .game-shell__back,
   #screen-game .game-shell__back:hover,
   #screen-game .game-shell__back:focus-visible {

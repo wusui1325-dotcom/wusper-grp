@@ -70,6 +70,10 @@ export function createObjective({ scene, getVolume }) {
   let time = 0;
   let hold = 0;
   const chimed = new Set();
+  let runClock = 0;
+  let runLive = false;
+  let recorded = false;
+  let times = null;
 
   function applyStage() {
     gold.setComplete(stage >= 1);
@@ -98,13 +102,39 @@ export function createObjective({ scene, getVolume }) {
     else setHud(hud, TEXT.allDone, true);
   }
 
+  function tickRun(dt, pos) {
+    if (stage >= 11) {
+      if (!recorded) {
+        recorded = true;
+        runLive = false;
+        const best = saveBest(runClock);
+        setTimes(times, runClock, best, true);
+      }
+      return;
+    }
+    if (!runLive) {
+      if (pos && Math.hypot(pos.x - MARKER_HOME.x, pos.z - MARKER_HOME.z) > 1.2) {
+        runLive = true;
+      } else {
+        setTimes(times, 0, readBest(), false);
+        return;
+      }
+    }
+    runClock += dt;
+    setTimes(times, runClock, readBest(), false);
+  }
+
   function reset() {
     stage = 0;
     time = 0;
     hold = 0;
     chimed.clear();
+    runClock = 0;
+    runLive = false;
+    recorded = false;
     applyStage();
     setBearing(bearing, null, null, null);
+    setTimes(times, 0, readBest(), false);
   }
 
   function chime(key, notes) {
@@ -122,6 +152,7 @@ export function createObjective({ scene, getVolume }) {
 
   function step(dt, pos, heading) {
     time += dt;
+    tickRun(dt, pos);
     gold.pulse(time, stage >= 1);
     if (east.group.visible) east.pulse(time, stage >= 3);
     if (home.group.visible) home.pulse(time, stage >= 11 ? true : stage >= 5 && stage < 10);
@@ -158,6 +189,7 @@ export function createObjective({ scene, getVolume }) {
     }
   }
 
+  times = ensureTimes(() => reset());
   reset();
   return { step, reset };
 }
@@ -383,6 +415,77 @@ function setBearing(el, pos, heading, target) {
   const deg = ((Math.atan2(dx, dz) - heading) * 180) / Math.PI;
   el.classList.remove("is-idle");
   el.style.transform = `translateX(-50%) rotate(${deg}deg)`;
+}
+
+
+const BEST_KEY = "grp.bestTime";
+
+function readBest() {
+  try {
+    const n = Number(window.localStorage.getItem(BEST_KEY));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  } catch (err) {
+    return 0;
+  }
+}
+
+function saveBest(seconds) {
+  const prev = readBest();
+  const best = prev && seconds >= prev ? prev : seconds;
+  try {
+    window.localStorage.setItem(BEST_KEY, String(best));
+  } catch (err) {
+    // Ignore quota or private-mode failures; the current run still shows.
+  }
+  return best;
+}
+
+function formatTime(seconds) {
+  const t = Math.max(0, seconds);
+  const m = Math.floor(t / 60);
+  const s = (t - m * 60).toFixed(1).padStart(4, "0");
+  return `${m}:${s}`;
+}
+
+function ensureTimes(onRerun) {
+  let root = document.querySelector("#screen-game .game-shell__times");
+  if (!root) {
+    const shell = document.querySelector("#screen-game .game-shell");
+    if (!shell) return null;
+    root = document.createElement("div");
+    root.className = "game-shell__times";
+    root.innerHTML =
+      '<p class="game-shell__time" role="status"></p>' +
+      '<p class="game-shell__best"></p>' +
+      '<button type="button" class="game-shell__rerun">再跑一輪</button>';
+    shell.appendChild(root);
+  }
+  const btn = root.querySelector(".game-shell__rerun");
+  if (btn) {
+    btn.onclick = (event) => {
+      event.preventDefault();
+      onRerun();
+    };
+  }
+  return {
+    root,
+    time: root.querySelector(".game-shell__time"),
+    best: root.querySelector(".game-shell__best"),
+    btn,
+  };
+}
+
+function setTimes(ui, current, best, done) {
+  if (!ui) return;
+  ui.root.classList.toggle("is-done", done);
+  ui.root.classList.toggle("is-idle", !done && current <= 0);
+  if (ui.time) {
+    ui.time.textContent = done ? `完成 ${formatTime(current)}` : current > 0 ? formatTime(current) : "";
+  }
+  if (ui.best) {
+    ui.best.textContent = best > 0 ? `最佳 ${formatTime(best)}` : "";
+  }
+  if (ui.btn) ui.btn.hidden = !done;
 }
 
 function ensureHud() {
