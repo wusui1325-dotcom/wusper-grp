@@ -58,6 +58,14 @@
     });
   }
 
+  const gameBack = document.getElementById("game-back");
+  if (gameBack) {
+    gameBack.addEventListener("click", () => {
+      window.GrpShell.showScreen("menu");
+      if (newGame) newGame.focus();
+    });
+  }
+
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     if (event.repeat) return;
