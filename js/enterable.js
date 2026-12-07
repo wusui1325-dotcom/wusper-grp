@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { addApproachYards } from "./approach.js?v=f71c16e";
 import { addReturnYards } from "./return-yards.js?v=f71c16e";
+import { addCargoYards } from "./cargo-yards.js?v=f71c16e";
 
 // Second roadside set. These are not solid footprints: each wall is its own
 // {minX,maxX,minZ,maxZ} slab, and vehicle bays are left out of that list so
@@ -45,6 +46,8 @@ export function addEnterableBlock(group, colliders) {
   addApproachYards(group, colliders);
   // Return halls: fan gallery, folded shed, hull shed, and scale porch.
   addReturnYards(group, colliders);
+  // South-cargo halls: salt court, drum vault, and rope works.
+  addCargoYards(group, colliders);
   warnIfLanesOrRoadsBlocked(colliders.slice(before));
 }
 
