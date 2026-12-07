@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/title.css">
   <link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/menu-type.css">
+  <link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
   <div id="app">
@@ -37,7 +38,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="menu-item" data-menu-item="settings" aria-disabled="true">
+              <button type="button" class="menu-item" data-menu-item="settings">
                 <span class="menu-item__label">設定</span>
               </button>
             </li>
@@ -45,7 +46,36 @@
         </nav>
       </div>
     </section>
+    <section id="screen-settings" class="screen" data-screen="settings" hidden aria-label="設定">
+      <div class="settings-shell">
+        <header class="settings-shell__brand">
+          <h1 id="settings-title">設定</h1>
+        </header>
+        <div class="settings-groups">
+          <section class="settings-group" aria-labelledby="settings-display-label">
+            <h2 id="settings-display-label" class="settings-group__label">畫面</h2>
+            <label class="settings-row">
+              <span class="settings-row__label">全螢幕</span>
+              <span class="settings-switch">
+                <input type="checkbox" data-setting="fullscreen" role="switch" aria-label="全螢幕">
+                <span class="settings-switch__thumb" aria-hidden="true"></span>
+              </span>
+            </label>
+          </section>
+          <section class="settings-group" aria-labelledby="settings-audio-label">
+            <h2 id="settings-audio-label" class="settings-group__label">音訊</h2>
+            <div class="settings-row">
+              <label class="settings-row__label" for="setting-master-volume">主音量</label>
+              <input id="setting-master-volume" type="range" min="0" max="100" step="1" value="80" data-setting="master-volume" aria-valuetext="80">
+              <span class="settings-row__value" data-setting-value="master-volume">80</span>
+            </div>
+          </section>
+        </div>
+        <button type="button" id="settings-back" class="settings-back" aria-controls="screen-menu">返回主選單</button>
+      </div>
+    </section>
   </div>
   <script src="js/app.js"></script>
+  <script src="js/settings.js"></script>
 </body>
 </html>
