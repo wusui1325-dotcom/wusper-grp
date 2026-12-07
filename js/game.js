@@ -71,7 +71,7 @@ function boot() {
   const world = makeWorld();
   scene.add(world.group);
   const colliders = world.colliders;
-  objective = createObjective({
+  let objective = createObjective({
     scene,
     getVolume: currentVolume,
   });
@@ -90,7 +90,6 @@ function boot() {
 
   let audio = null;
   let traffic = null;
-  let objective = null;
   let running = false;
   let raf = 0;
   let failed = false;
