@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { addLandmark } from "./landmark.js?v=8d06878";
+import { addLandmark } from "./landmark.js?v=marks2";
 import { addStreetDetails, blocksDoor } from "./street-details.js?v=8d06878";
 
 // First original block roads, sidewalks, and street furniture.
