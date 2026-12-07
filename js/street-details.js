@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { returnMouths } from "./return-plan.js?v=f4b04d8";
 import { cargoMouths } from "./cargo-plan.js?v=f4b04d8";
+import { northMouths } from "./north-plan.js?v=f4b04d8";
 
 // Paved drive-in approaches for the second-set halls in js/enterable.js.
 // These sit on the first block only. Aprons have no colliders, so driving,
@@ -16,6 +17,7 @@ export const DOORWAYS = [
   { id: "slat-n", a: -28.475, c: -23.675, door: 21.75, street: 24.2 },
   ...returnMouths(),
   ...cargoMouths(),
+  ...northMouths(),
 ];
 
 export function blocksDoor(box) {
