@@ -31,24 +31,6 @@ body {
   justify-content: center;
 }
 
-.screen.is-entering {
-  animation: grp-screen-in 240ms ease both;
-}
-
-@keyframes grp-screen-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-#screen-menu:focus {
-  outline: none;
-}
-
 /* 標題字型與裝飾由 css/title.css 負責，這裡不覆寫 #game-title */
 
 #start-actions {
@@ -136,10 +118,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen.is-entering {
-    animation: none;
-  }
-
   .enter-menu {
     transition: none;
   }
