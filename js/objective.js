@@ -2,6 +2,7 @@ import * as THREE from "three";
 
 // Short route, then cargo, then a final return to the spawn court.
 // A HUD arrow points toward the current marker. Markers have no colliders.
+// Timed runs add seconds when the car first hits a building or an NPC car.
 
 export const MARKER = { x: 0, z: 57 };
 export const MARKER_EAST = { x: 19.2, z: 57 };
@@ -15,6 +16,8 @@ const HOME_ARRIVE = 5.8;
 const PICKUP_ARRIVE = 3.1;
 const DROP_ARRIVE = 2.6;
 const HOLD = 1.15;
+const PENALTY_BUILDING = 2;
+const PENALTY_NPC = 3;
 
 const TEXT = {
   gold: "開到北街盡頭的金色標記",
@@ -73,6 +76,9 @@ export function createObjective({ scene, getVolume }) {
   let runClock = 0;
   let runLive = false;
   let recorded = false;
+  let penalty = 0;
+  let touchingBuilding = false;
+  let touchingNpc = false;
   let times = null;
 
   function applyStage() {
@@ -108,7 +114,7 @@ export function createObjective({ scene, getVolume }) {
         recorded = true;
         runLive = false;
         const best = saveBest(runClock);
-        setTimes(times, runClock, best, true);
+        setTimes(times, runClock, best, true, penalty);
       }
       return;
     }
@@ -116,12 +122,12 @@ export function createObjective({ scene, getVolume }) {
       if (pos && Math.hypot(pos.x - MARKER_HOME.x, pos.z - MARKER_HOME.z) > 1.2) {
         runLive = true;
       } else {
-        setTimes(times, 0, readBest(), false);
+        setTimes(times, 0, readBest(), false, penalty);
         return;
       }
     }
     runClock += dt;
-    setTimes(times, runClock, readBest(), false);
+    setTimes(times, runClock, readBest(), false, penalty);
   }
 
   function reset() {
@@ -132,9 +138,12 @@ export function createObjective({ scene, getVolume }) {
     runClock = 0;
     runLive = false;
     recorded = false;
+    penalty = 0;
+    touchingBuilding = false;
+    touchingNpc = false;
     applyStage();
     setBearing(bearing, null, null, null);
-    setTimes(times, 0, readBest(), false);
+    setTimes(times, 0, readBest(), false, penalty);
   }
 
   function chime(key, notes) {
@@ -148,6 +157,24 @@ export function createObjective({ scene, getVolume }) {
     hold = 0;
     applyStage();
     chime(key, notes);
+  }
+
+  function noteCollision(hitBuilding, hitNpc) {
+    if (!runLive || stage >= 11 || recorded) {
+      touchingBuilding = !!hitBuilding;
+      touchingNpc = !!hitNpc;
+      return;
+    }
+    if (hitBuilding && !touchingBuilding) addPenalty(PENALTY_BUILDING);
+    if (hitNpc && !touchingNpc) addPenalty(PENALTY_NPC);
+    touchingBuilding = !!hitBuilding;
+    touchingNpc = !!hitNpc;
+  }
+
+  function addPenalty(seconds) {
+    penalty += seconds;
+    runClock += seconds;
+    setTimes(times, runClock, readBest(), false, penalty);
   }
 
   function step(dt, pos, heading) {
@@ -191,7 +218,7 @@ export function createObjective({ scene, getVolume }) {
 
   times = ensureTimes(() => reset());
   reset();
-  return { step, reset };
+  return { step, reset, noteCollision };
 }
 
 function buildMarker({ radius, beam, light, lightRange, sealY }) {
@@ -456,9 +483,18 @@ function ensureTimes(onRerun) {
     root.className = "game-shell__times";
     root.innerHTML =
       '<p class="game-shell__time" role="status"></p>' +
+      '<p class="game-shell__penalty" hidden></p>' +
       '<p class="game-shell__best"></p>' +
       '<button type="button" class="game-shell__rerun">再跑一輪</button>';
     shell.appendChild(root);
+  }
+  if (!root.querySelector(".game-shell__penalty")) {
+    const best = root.querySelector(".game-shell__best");
+    const penaltyEl = document.createElement("p");
+    penaltyEl.className = "game-shell__penalty";
+    penaltyEl.hidden = true;
+    if (best) root.insertBefore(penaltyEl, best);
+    else root.appendChild(penaltyEl);
   }
   const btn = root.querySelector(".game-shell__rerun");
   if (btn) {
@@ -470,17 +506,22 @@ function ensureTimes(onRerun) {
   return {
     root,
     time: root.querySelector(".game-shell__time"),
+    penalty: root.querySelector(".game-shell__penalty"),
     best: root.querySelector(".game-shell__best"),
     btn,
   };
 }
 
-function setTimes(ui, current, best, done) {
+function setTimes(ui, current, best, done, added = 0) {
   if (!ui) return;
   ui.root.classList.toggle("is-done", done);
   ui.root.classList.toggle("is-idle", !done && current <= 0);
   if (ui.time) {
     ui.time.textContent = done ? `完成 ${formatTime(current)}` : current > 0 ? formatTime(current) : "";
+  }
+  if (ui.penalty) {
+    ui.penalty.hidden = !done;
+    ui.penalty.textContent = done ? `碰撞加罰 +${Math.max(0, added).toFixed(1)} 秒` : "";
   }
   if (ui.best) {
     ui.best.textContent = best > 0 ? `最佳 ${formatTime(best)}` : "";

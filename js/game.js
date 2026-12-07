@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { addBuildings } from "./buildings.js?v=8b05f4f";
-import { addRoads } from "./roads.js?v=8b05f4f";
-import { createTraffic } from "./npcs.js?v=8b05f4f";
-import { createObjective } from "./objective.js?v=8b05f4f";
+import { addBuildings } from "./buildings.js?v=penalty1";
+import { addRoads } from "./roads.js?v=penalty1";
+import { createTraffic } from "./npcs.js?v=penalty1";
+import { createObjective } from "./objective.js?v=penalty1";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;
@@ -71,6 +71,7 @@ function boot() {
   const world = makeWorld();
   scene.add(world.group);
   const colliders = world.colliders;
+  const buildingStart = world.buildingStart;
   let objective = createObjective({
     scene,
     getVolume: currentVolume,
@@ -266,12 +267,15 @@ function boot() {
     let x = car.root.position.x;
     let z = car.root.position.z;
     let speed = car.speed;
+    let hitBuilding = false;
+    let hitNpc = false;
 
     for (let pass = 0; pass < 3; pass += 1) {
       let moved = false;
-      for (const box of colliders) {
-        const hit = overlapObbAabb(x, z, car.heading, box);
+      for (let i = 0; i < colliders.length; i += 1) {
+        const hit = overlapObbAabb(x, z, car.heading, colliders[i]);
         if (!hit) continue;
+        if (i >= buildingStart) hitBuilding = true;
         x += hit.nx * hit.depth;
         z += hit.nz * hit.depth;
         const nDot = forwardX * hit.nx + forwardZ * hit.nz;
@@ -285,6 +289,7 @@ function boot() {
         for (const box of traffic.getColliders()) {
           const hit = overlapObbAabb(x, z, car.heading, box);
           if (!hit) continue;
+          hitNpc = true;
           x += hit.nx * hit.depth;
           z += hit.nz * hit.depth;
           const nDot = forwardX * hit.nx + forwardZ * hit.nz;
@@ -315,6 +320,7 @@ function boot() {
     car.speed = speed;
     car.root.position.x = x;
     car.root.position.z = z;
+    if (objective) objective.noteCollision(hitBuilding, hitNpc);
   }
 
   function stepCamera(dt) {
@@ -629,6 +635,7 @@ function makeWorld() {
 
   const colliders = [];
   addRoads(group, colliders);
+  const buildingStart = colliders.length;
   addBuildings(group, colliders);
 
   const ring = new THREE.Mesh(
@@ -644,7 +651,7 @@ function makeWorld() {
   ring.receiveShadow = true;
   group.add(ring);
 
-  return { group, colliders };
+  return { group, colliders, buildingStart };
 }
 
 function clamp01(value) {

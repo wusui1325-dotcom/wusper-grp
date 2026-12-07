@@ -201,6 +201,7 @@
 }
 
 .game-shell__time,
+.game-shell__penalty,
 .game-shell__best {
   margin: 0;
   pointer-events: none;
