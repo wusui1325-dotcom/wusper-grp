@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { returnMouths } from "./return-plan.js?v=8d06878";
 
 // Paved drive-in approaches for the second-set halls in js/enterable.js.
 // These sit on the first block only. Aprons have no colliders, so driving,
@@ -12,6 +13,7 @@ export const DOORWAYS = [
   { id: "copper-s", a: 8.125, c: 11.525, door: -24.5, street: -27.4 },
   { id: "slat-s", a: -28.475, c: -23.675, door: 11.75, street: 6.01 },
   { id: "slat-n", a: -28.475, c: -23.675, door: 21.75, street: 24.2 },
+  ...returnMouths(),
 ];
 
 export function blocksDoor(box) {
@@ -38,14 +40,20 @@ export function addStreetDetails(group, colliders) {
 function clearBox(door) {
   const pad = 0.2;
   const into = 1.1;
-  const z0 = Math.min(door.street, door.door);
-  const z1 = Math.max(door.street, door.door);
-  const inward = door.street < door.door ? -into : into;
+  const far = door.reach != null ? door.reach : door.street;
+  const n0 = Math.min(far, door.door);
+  const n1 = Math.max(far, door.door);
+  const inward = far < door.door ? -into : into;
+  const near = Math.min(n0, door.door + inward) - pad;
+  const away = Math.max(n1, door.door + inward) + pad;
+  if (door.axis === "x") {
+    return { minX: near, maxX: away, minZ: door.a - pad, maxZ: door.c + pad };
+  }
   return {
     minX: door.a - pad,
     maxX: door.c + pad,
-    minZ: Math.min(z0, door.door + inward) - pad,
-    maxZ: Math.max(z1, door.door + inward) + pad,
+    minZ: near,
+    maxZ: away,
   };
 }
 
@@ -55,44 +63,65 @@ function overlaps(a, b) {
 
 function addApron(root, mats, door) {
   const width = door.c - door.a;
-  const z0 = Math.min(door.street, door.door);
-  const z1 = Math.max(door.street, door.door);
-  const depth = z1 - z0;
+  const n0 = Math.min(door.street, door.door);
+  const n1 = Math.max(door.street, door.door);
+  const depth = n1 - n0;
   if (width < 1.2 || depth < 0.25) return;
 
-  const x = (door.a + door.c) / 2;
-  const z = (z0 + z1) / 2;
+  const across = door.axis === "x";
+  const u = (door.a + door.c) / 2;
+  const n = (n0 + n1) / 2;
+  const x = across ? n : u;
+  const z = across ? u : n;
+  const slabW = across ? depth + 0.08 : width + 0.9;
+  const slabD = across ? width + 0.9 : depth + 0.08;
+  const runW = across ? depth + 0.12 : Math.max(2.2, width - 0.35);
+  const runD = across ? Math.max(2.2, width - 0.35) : depth + 0.12;
 
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(width + 0.9, 0.05, depth + 0.08), mats.apron);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(slabW, 0.05, slabD), mats.apron);
   slab.position.set(x, 0.046, z);
   slab.receiveShadow = true;
   root.add(slab);
 
-  const runner = new THREE.Mesh(new THREE.BoxGeometry(Math.max(2.2, width - 0.35), 0.03, depth + 0.12), mats.runner);
+  const runner = new THREE.Mesh(new THREE.BoxGeometry(runW, 0.03, runD), mats.runner);
   runner.position.set(x, 0.068, z);
   runner.receiveShadow = true;
   root.add(runner);
 
   const edgeW = 0.12;
   for (const side of [-1, 1]) {
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(edgeW, 0.07, depth + 0.1), mats.edge);
-    edge.position.set(x + side * ((width + 0.9) / 2 - edgeW / 2), 0.07, z);
+    const edge = new THREE.Mesh(
+      new THREE.BoxGeometry(across ? depth + 0.1 : edgeW, 0.07, across ? edgeW : depth + 0.1),
+      mats.edge
+    );
+    const span = (across ? slabD : slabW) / 2 - edgeW / 2;
+    edge.position.set(x + (across ? 0 : side * span), 0.07, z + (across ? side * span : 0));
     edge.receiveShadow = true;
     edge.castShadow = true;
     root.add(edge);
   }
 
-  const lip = new THREE.Mesh(new THREE.BoxGeometry(width + 0.5, 0.04, 0.22), mats.edge);
+  const lip = new THREE.Mesh(
+    new THREE.BoxGeometry(across ? 0.22 : width + 0.5, 0.04, across ? width + 0.5 : 0.22),
+    mats.edge
+  );
   const outward = door.street < door.door ? -1 : 1;
-  lip.position.set(x, 0.058, door.street + outward * 0.02);
+  lip.position.set(
+    across ? door.street + outward * 0.02 : x,
+    0.058,
+    across ? z : door.street + outward * 0.02
+  );
   lip.receiveShadow = true;
   root.add(lip);
 }
 
 function addJambPosts(root, mats, door, colliders) {
+  const across = door.axis === "x";
   const outward = door.street < door.door ? -1 : 1;
-  const z = door.door + outward * 0.38;
-  for (const x of [door.a - 0.32, door.c + 0.32]) {
+  const n = door.door + outward * 0.38;
+  for (const u of [door.a - 0.32, door.c + 0.32]) {
+    const x = across ? n : u;
+    const z = across ? u : n;
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.86, 8), mats.post);
     post.position.set(x, 0.47, z);
     post.castShadow = true;
