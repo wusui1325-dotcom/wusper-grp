@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBuildings } from "./buildings.js?v=cffeb0d";
-import { addRoads } from "./roads.js?v=cffeb0d";
+import { addRoads } from "./roads.js?v=yards1";
 import { createTraffic } from "./npcs.js?v=cffeb0d";
 import { createObjective } from "./objective.js?v=cffeb0d";
 

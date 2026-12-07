@@ -4,9 +4,10 @@ import * as THREE from "three";
 // at (0, 57). The east court marks the drive-in to MARKER_EAST (19.2, 57)
 // outside the reed hall door. The home court frames MARKER_HOME at (0, 0).
 // Cargo courts sit outside the dye-hall north door (pickup -25.05, -19.0)
-// and the copper-lane north door (drop 9.825, -18.9). Posts stay off the
-// vehicle bay. Plazas have no colliders. Lighting is local glow only.
-// Driving and objective logic are unchanged.
+// and the copper-lane north door (drop 9.825, -18.9). Yard courts sit on
+// the south sidewalk, into the north doors of 鼓倉, 鹽庭, and 索廠.
+// Posts stay off the vehicle bay. Plazas have no colliders. Lighting is
+// local glow only. Driving and objective logic are unchanged.
 
 const SITES = [
   { x: 12.4, z: 57 },
@@ -34,6 +35,23 @@ const DROP_POSTS = [
   { x: 12.17, z: -10.2 },
 ];
 
+// Outside the north doors of 鼓倉, 鹽庭, and 索廠, on the south sidewalk.
+// Door bays stay clear: drum -27.9..-23.2, salt -15.15..-10.75, rope 20.15..24.75.
+const DRUM_POSTS = [
+  { x: -30.15, z: -37.85 },
+  { x: -20.95, z: -37.85 },
+];
+
+const SALT_POSTS = [
+  { x: -16.7, z: -37.85 },
+  { x: -9.2, z: -37.85 },
+];
+
+const ROPE_POSTS = [
+  { x: 18.65, z: -37.85 },
+  { x: 26.25, z: -37.85 },
+];
+
 export function addLandmark(group, colliders) {
   const mats = makeMaterials();
   const root = new THREE.Group();
@@ -45,6 +63,7 @@ export function addLandmark(group, colliders) {
   addEastCourt(root, mats, colliders);
   addHomeCourt(root, mats, colliders);
   addCargoCourts(root, mats, colliders);
+  addYardCourts(root, mats, colliders);
 
   group.add(root);
 }
@@ -409,6 +428,206 @@ function addDropLantern(root, mats, x, z, colliders) {
   }
 }
 
+
+function addYardCourts(root, mats, colliders) {
+  // Driveable courts on the south-street sidewalk, into the hall doors.
+  // The halls themselves sit south of the walk, so these stay outside.
+  addYardCourt(root, mats, {
+    x: -25.55,
+    z: -38.0,
+    w: 5.4,
+    d: 2.7,
+    slab: mats.drumPlaza,
+    runner: mats.drumRunner,
+    posts: DRUM_POSTS,
+    style: "drum",
+    colliders,
+  });
+  addYardCourt(root, mats, {
+    x: -12.95,
+    z: -38.0,
+    w: 5.0,
+    d: 2.7,
+    slab: mats.saltPlaza,
+    runner: mats.saltRunner,
+    posts: SALT_POSTS,
+    style: "salt",
+    colliders,
+  });
+  addYardCourt(root, mats, {
+    x: 22.45,
+    z: -38.0,
+    w: 5.4,
+    d: 2.7,
+    slab: mats.ropePlaza,
+    runner: mats.ropeRunner,
+    posts: ROPE_POSTS,
+    style: "rope",
+    colliders,
+  });
+}
+
+function addYardCourt(root, mats, spec) {
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(spec.w, 0.05, spec.d), spec.slab);
+  slab.position.set(spec.x, 0.052, spec.z);
+  slab.receiveShadow = true;
+  root.add(slab);
+
+  const runner = new THREE.Mesh(
+    new THREE.BoxGeometry(Math.max(2.4, spec.w - 1.35), 0.03, spec.d + 0.12),
+    spec.runner
+  );
+  runner.position.set(spec.x, 0.078, spec.z);
+  runner.receiveShadow = true;
+  root.add(runner);
+
+  for (const site of spec.posts) {
+    if (spec.style === "drum") addDrumLantern(root, mats, site.x, site.z, spec.colliders);
+    else if (spec.style === "salt") addSaltLantern(root, mats, site.x, site.z, spec.colliders);
+    else addRopeLantern(root, mats, site.x, site.z, spec.colliders);
+  }
+}
+
+function addDrumLantern(root, mats, x, z, colliders) {
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.68, 10), mats.drumStone);
+  base.position.set(x, 0.38, z);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  root.add(base);
+
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 4.15, 10), mats.drumBrick);
+  shaft.position.set(x, 2.55, z);
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  root.add(shaft);
+
+  for (const y of [1.35, 2.55, 3.75]) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.055, 8, 16), mats.drumBand);
+    band.rotation.x = Math.PI / 2;
+    band.position.set(x, y, z);
+    band.castShadow = true;
+    root.add(band);
+  }
+
+  const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.44, 1.12, 10), mats.drumBand);
+  cage.position.set(x, 4.98, z);
+  cage.castShadow = true;
+  root.add(cage);
+
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 8), mats.drumLamp);
+  lamp.position.set(x, 4.96, z);
+  root.add(lamp);
+
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mats.drumBrick);
+  cap.position.set(x, 5.52, z);
+  cap.castShadow = true;
+  root.add(cap);
+
+  const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 6), mats.drumBand);
+  finial.position.set(x, 5.82, z);
+  root.add(finial);
+
+  const glow = new THREE.PointLight(0xffb070, 1.05, 10, 2);
+  glow.position.set(x, 4.96, z);
+  glow.castShadow = false;
+  root.add(glow);
+
+  if (colliders) {
+    colliders.push({ minX: x - 0.52, maxX: x + 0.52, minZ: z - 0.52, maxZ: z + 0.52 });
+  }
+}
+
+function addSaltLantern(root, mats, x, z, colliders) {
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.62, 1.02), mats.saltStone);
+  base.position.set(x, 0.36, z);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  root.add(base);
+
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.85, 0.5), mats.saltStone);
+  shaft.position.set(x, 2.4, z);
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  root.add(shaft);
+
+  for (const y of [1.25, 2.45, 3.65]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.1, 0.68), mats.saltBand);
+    band.position.set(x, y, z);
+    band.castShadow = true;
+    root.add(band);
+  }
+
+  const cage = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.0, 0.72), mats.saltBand);
+  cage.position.set(x, 4.82, z);
+  cage.castShadow = true;
+  root.add(cage);
+
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 8), mats.saltLamp);
+  lamp.position.set(x, 4.8, z);
+  root.add(lamp);
+
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.52, 4), mats.saltBand);
+  cap.rotation.y = Math.PI / 4;
+  cap.position.set(x, 5.48, z);
+  cap.castShadow = true;
+  root.add(cap);
+
+  const glow = new THREE.PointLight(0xf4f0e0, 1.05, 10, 2);
+  glow.position.set(x, 4.8, z);
+  glow.castShadow = false;
+  root.add(glow);
+
+  if (colliders) {
+    colliders.push({ minX: x - 0.48, maxX: x + 0.48, minZ: z - 0.48, maxZ: z + 0.48 });
+  }
+}
+
+function addRopeLantern(root, mats, x, z, colliders) {
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.6, 0.92), mats.ropeStone);
+  base.position.set(x, 0.35, z);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  root.add(base);
+
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4.05, 0.4), mats.ropeTimber);
+  shaft.position.set(x, 2.48, z);
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  root.add(shaft);
+
+  for (const y of [1.3, 2.5, 3.7]) {
+    const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 8, 14), mats.ropeWrap);
+    wrap.rotation.x = Math.PI / 2;
+    wrap.position.set(x, y, z);
+    wrap.castShadow = true;
+    root.add(wrap);
+  }
+
+  const cage = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.02, 0.68), mats.ropeWrap);
+  cage.position.set(x, 4.88, z);
+  cage.castShadow = true;
+  root.add(cage);
+
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 8), mats.ropeLamp);
+  lamp.position.set(x, 4.86, z);
+  root.add(lamp);
+
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.5, 4), mats.ropeTimber);
+  cap.rotation.y = Math.PI / 4;
+  cap.position.set(x, 5.54, z);
+  cap.castShadow = true;
+  root.add(cap);
+
+  const glow = new THREE.PointLight(0xe8c878, 1.05, 10, 2);
+  glow.position.set(x, 4.86, z);
+  glow.castShadow = false;
+  root.add(glow);
+
+  if (colliders) {
+    colliders.push({ minX: x - 0.5, maxX: x + 0.5, minZ: z - 0.5, maxZ: z + 0.5 });
+  }
+}
+
 function makeMaterials() {
   return {
     plaza: new THREE.MeshStandardMaterial({
@@ -563,6 +782,97 @@ function makeMaterials() {
       emissiveIntensity: 1.4,
       roughness: 0.25,
       metalness: 0.08,
+    }),
+    drumPlaza: new THREE.MeshStandardMaterial({
+      color: 0xb89878,
+      roughness: 0.88,
+      metalness: 0.06,
+    }),
+    drumRunner: new THREE.MeshStandardMaterial({
+      color: 0x7a4a32,
+      roughness: 0.8,
+      metalness: 0.08,
+    }),
+    drumStone: new THREE.MeshStandardMaterial({
+      color: 0xa09078,
+      roughness: 0.86,
+      metalness: 0.06,
+    }),
+    drumBrick: new THREE.MeshStandardMaterial({
+      color: 0x8a4e38,
+      roughness: 0.9,
+      metalness: 0.04,
+    }),
+    drumBand: new THREE.MeshStandardMaterial({
+      color: 0x6a4a28,
+      roughness: 0.42,
+      metalness: 0.55,
+    }),
+    drumLamp: new THREE.MeshStandardMaterial({
+      color: 0xffd0a0,
+      emissive: 0xff8a48,
+      emissiveIntensity: 1.4,
+      roughness: 0.25,
+      metalness: 0.06,
+    }),
+    saltPlaza: new THREE.MeshStandardMaterial({
+      color: 0xddd6c8,
+      roughness: 0.9,
+      metalness: 0.03,
+    }),
+    saltRunner: new THREE.MeshStandardMaterial({
+      color: 0xc8c0b0,
+      roughness: 0.86,
+      metalness: 0.04,
+    }),
+    saltStone: new THREE.MeshStandardMaterial({
+      color: 0xe8e2d6,
+      roughness: 0.88,
+      metalness: 0.03,
+    }),
+    saltBand: new THREE.MeshStandardMaterial({
+      color: 0xb8b09e,
+      roughness: 0.5,
+      metalness: 0.28,
+    }),
+    saltLamp: new THREE.MeshStandardMaterial({
+      color: 0xfff8ec,
+      emissive: 0xf0e6d0,
+      emissiveIntensity: 1.35,
+      roughness: 0.28,
+      metalness: 0.04,
+    }),
+    ropePlaza: new THREE.MeshStandardMaterial({
+      color: 0xc4b089,
+      roughness: 0.88,
+      metalness: 0.04,
+    }),
+    ropeRunner: new THREE.MeshStandardMaterial({
+      color: 0x8a6a3c,
+      roughness: 0.82,
+      metalness: 0.05,
+    }),
+    ropeStone: new THREE.MeshStandardMaterial({
+      color: 0xb8a888,
+      roughness: 0.86,
+      metalness: 0.04,
+    }),
+    ropeTimber: new THREE.MeshStandardMaterial({
+      color: 0x6e4e2a,
+      roughness: 0.84,
+      metalness: 0.05,
+    }),
+    ropeWrap: new THREE.MeshStandardMaterial({
+      color: 0xb08a4a,
+      roughness: 0.78,
+      metalness: 0.06,
+    }),
+    ropeLamp: new THREE.MeshStandardMaterial({
+      color: 0xffe6b0,
+      emissive: 0xe0b45a,
+      emissiveIntensity: 1.4,
+      roughness: 0.25,
+      metalness: 0.05,
     }),
   };
 }
