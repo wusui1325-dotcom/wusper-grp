@@ -1,0 +1,85 @@
+/* 自創開始畫面標題字。只作用於 #game-title。
+   畫面文字先用暫名「暫名」，正式名定了只需改這兩個字。
+   不用斜體海報體、也不模仿既有遊戲標誌。 */
+
+#game-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  color: #f6efe0;
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+  font-weight: 900;
+  font-style: normal;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 0;
+  line-height: 1;
+  text-align: center;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#game-title .game-title__seal {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid #c9a56a;
+  transform: rotate(45deg);
+  position: relative;
+  flex: 0 0 auto;
+}
+
+#game-title .game-title__seal::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid rgba(201, 165, 106, 0.72);
+}
+
+#game-title .game-title__word {
+  display: block;
+  font-size: clamp(3.25rem, 7.2vw + 1.2rem, 6.75rem);
+  letter-spacing: 0.62em;
+  margin-inline-end: -0.62em;
+  color: #f6efe0;
+  background-image: linear-gradient(180deg, #fff8ea 0%, #f0e2c4 48%, #c9a56a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 247, 230, 0.3))
+    drop-shadow(0 8px 26px rgba(12, 9, 6, 0.42));
+}
+
+#game-title::after {
+  content: "";
+  width: 1px;
+  height: clamp(1.5rem, 4.8vh, 2.6rem);
+  background: linear-gradient(180deg, #c9a56a, rgba(201, 165, 106, 0.08));
+}
+
+@media (max-width: 480px) {
+  #game-title {
+    gap: 1rem;
+  }
+
+  #game-title .game-title__word {
+    letter-spacing: 0.48em;
+    margin-inline-end: -0.48em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #game-title .game-title__word {
+    filter: drop-shadow(0 1px 0 rgba(255, 247, 230, 0.3));
+  }
+}
+
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  #game-title .game-title__word {
+    background-image: none;
+    -webkit-text-fill-color: #f6efe0;
+    color: #f6efe0;
+  }
+}

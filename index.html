@@ -4,12 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>暫名</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/title.css">
 </head>
 <body>
   <div id="app">
     <section id="screen-start" class="screen is-active" data-screen="start" aria-label="開始畫面">
-      <h1 id="game-title">暫名</h1>
+      <h1 id="game-title">
+        <span class="game-title__seal" aria-hidden="true"></span>
+        <span class="game-title__word">暫名</span>
+      </h1>
       <div id="start-actions"></div>
     </section>
     <section id="screen-menu" class="screen" data-screen="menu" hidden aria-label="主選單"></section>
