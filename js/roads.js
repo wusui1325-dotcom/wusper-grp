@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { addLandmark } from "./landmark.js?v=landmark1";
 
 // First original block roads, sidewalks, and street furniture.
 // Routed around the building footprints in js/buildings.js (CLUSTER).
@@ -156,6 +157,7 @@ export function addRoads(group, colliders) {
   }
 
   addStreetProps(roads, mats, tiles, colliders);
+  addLandmark(roads, colliders);
 
   group.add(roads);
 }
