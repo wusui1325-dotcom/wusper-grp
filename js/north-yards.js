@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { NORTH, northContent, auditNorth, solidRuns } from "./north-plan.js?v=f4b04d8";
+import { NORTH, northContent, auditNorth, solidRuns } from "./north-plan.js?v=cffeb0d";
 
 // Two original galleries on the empty north-street frontage of the first block.
 // 硯軒 is an indigo porch under one shallow barrel. 漆廊 is a lacquer gallery
