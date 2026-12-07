@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { addBuildings } from "./buildings.js?v=cargo2";
-import { addRoads } from "./roads.js?v=cargo2";
-import { createTraffic } from "./npcs.js?v=cargo2";
-import { createObjective } from "./objective.js?v=cargo2";
+import { addBuildings } from "./buildings.js?v=f71c16e";
+import { addRoads } from "./roads.js?v=f71c16e";
+import { createTraffic } from "./npcs.js?v=f71c16e";
+import { createObjective } from "./objective.js?v=f71c16e";
 
 const CAR_URL = new URL("../assets/vehicles/car.glb", import.meta.url).href;
 const WHEEL_RADIUS = 0.334;

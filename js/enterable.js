@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { addApproachYards } from "./approach.js?v=8d06878";
-import { addReturnYards } from "./return-yards.js?v=8d06878";
+import { addApproachYards } from "./approach.js?v=f71c16e";
+import { addReturnYards } from "./return-yards.js?v=f71c16e";
 
 // Second roadside set. These are not solid footprints: each wall is its own
 // {minX,maxX,minZ,maxZ} slab, and vehicle bays are left out of that list so

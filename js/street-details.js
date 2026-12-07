@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { returnMouths } from "./return-plan.js?v=8d06878";
+import { returnMouths } from "./return-plan.js?v=f71c16e";
 
 // Paved drive-in approaches for the second-set halls in js/enterable.js.
 // These sit on the first block only. Aprons have no colliders, so driving,
