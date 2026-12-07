@@ -31,12 +31,7 @@ body {
   justify-content: center;
 }
 
-#game-title {
-  margin: 0;
-  font-size: clamp(2rem, 6vw, 4.5rem);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
+/* 標題字型與裝飾由 css/title.css 負責，這裡不覆寫 #game-title */
 
 #start-actions {
   margin-top: 2.5rem;
