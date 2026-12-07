@@ -1,0 +1,52 @@
+/* 第 2 週期：遊戲殼佈局與掛點。只作用於 #screen-game。
+   不做駕駛、不做城市、不改畫面切換與字體。 */
+
+#screen-game {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+}
+
+#screen-game::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(46, 36, 24, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+#screen-game.is-active {
+  justify-content: stretch;
+  align-items: stretch;
+}
+
+.game-shell {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+}
+
+.game-shell__chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 2rem;
+}
+
+#game-shell-title {
+  margin: 0;
+}
+
+.game-shell__stage {
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+}
